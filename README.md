@@ -158,7 +158,6 @@ The token comes from `request_scoped_token("server")` of the addon, or `BlaziumL
 
 ## Known limits
 
-- The Windows library is not signed.
 - On macOS a frozen game makes no report, because an open menu also stops the frames of a healthy game. The library has only an ad-hoc signature. Sign it together with your game.
 - On Android a frozen game makes no report, because the system stops the frames of a game in the background.
 - Godot 4.1 and 4.2 print a message about `editor_help_load_xml_from_utf8_chars` at the start. It is harmless.

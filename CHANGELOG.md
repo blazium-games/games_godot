@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- The ZIP with the addon has version 1.14.0 of the addon.
+- A player who agreed to crash reports in a window of the addon that named no crash dump is asked again before the extension sends one.
+- The library for Windows is signed.
+
 ## 0.1.1
 
 - The ZIP with the addon has version 1.13.0 of the addon. It runs in Godot 4.1 and 4.2 without changes, and it counts the first session of a new player in a game with its own consent screen.
