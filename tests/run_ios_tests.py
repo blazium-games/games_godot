@@ -2,7 +2,7 @@
 
     python tests/run_ios_tests.py --godot 4.8
 
-It needs a Mac with an Intel processor and Xcode, because Godot's library for the simulator has only that version.
+It needs a Mac with Xcode. Godot's library for the simulator is only for Intel, so a Mac with Apple silicon runs the app with Rosetta.
 """
 
 import argparse
@@ -78,8 +78,11 @@ def main():
     folder.mkdir(parents=True)
     app = build(godot, folder)
 
-    phones = json.loads(call("xcrun", "simctl", "list", "devices", "available", "--json"))["devices"]
-    phone = next(device for system in sorted(phones, reverse=True) if "iOS" in system for device in phones[system] if "iPhone" in device["name"])
+    listed = json.loads(call("xcrun", "simctl", "list", "--json"))
+    systems = [runtime["identifier"] for runtime in listed["runtimes"] if runtime["isAvailable"] and "x86_64" in runtime.get("supportedArchitectures", ["x86_64"])]
+    phone = next(device for system in sorted(systems, reverse=True) if "iOS" in system
+                 for device in listed["devices"].get(system, []) if device["isAvailable"] and "iPhone" in device["name"])
+    print("The simulator:", phone["name"], phone["deviceTypeIdentifier"], flush=True)
     call("xcrun", "simctl", "boot", phone["udid"], check=False)
     call("xcrun", "simctl", "bootstatus", phone["udid"], "-b")
     server = ThreadingHTTPServer(("127.0.0.1", options.port), tests.Service)
