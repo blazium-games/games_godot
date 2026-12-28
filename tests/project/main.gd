@@ -20,6 +20,9 @@ func _ready() -> void:
 				BlaziumCrash.configure("", value)
 			"consent":
 				BlaziumCrash.set_consent(value == "yes")
+			"change_consent":
+				for i in value.to_int():
+					BlaziumCrash.set_consent(i % 2 == 0)
 			"addon_consent":
 				_save_addon_consent(value)
 			"real_addon":

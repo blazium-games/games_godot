@@ -44,6 +44,8 @@ env.Append(CPPPATH=["src", "gen"])
 env.Prepend(CPPPATH=["thirdparty/breakpad/src"])
 if platform == "windows":
     env.Append(LIBS=["advapi32", "dbghelp", "ole32", "shell32", "user32"])
+    # Breakpad would end its thread by force. If that thread holds the lock of the heap then, the game stands still.
+    env.Append(CPPDEFINES=["BREAKPAD_NO_TERMINATE_THREAD"])
     if env.get("is_msvc"):
         # The C++ runtime is linked in. The C runtime is the one of Windows, which the game uses as
         # well: only so does the handler for abort() see an abort in the game.
