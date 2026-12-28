@@ -345,10 +345,16 @@ def export(godot, folder, preset=None, name=None):
     target = folder / "game" / (name or {"windows": "game.exe", "macos": "game.app"}.get(system(), "game"))
     target.parent.mkdir()
     export_game = ["--export-debug" if OPTIONS.debug else "--export-release", preset, str(target)]
-    output += editor(*export_game)
-    if not target.exists() and "Safe save failed" in output:
-        # A virus scanner had the new file open.
-        output += editor(*export_game)
+    # On Windows a file lock can outlast the editor process. Retry only the
+    # failed save, and still require the exported game to exist and run.
+    for delay in (0, 2, 5, 10):
+        if delay:
+            print(f"Safe save failed for {target.name}. Retrying in {delay}s.", flush=True)
+            time.sleep(delay)
+        attempt = editor(*export_game)
+        output += attempt
+        if target.exists() or "Safe save failed" not in attempt or "SCRIPT ERROR" in attempt:
+            break
     assert target.exists(), output
     if MACOS and not name:
         target = next((target / "Contents/MacOS").iterdir())
