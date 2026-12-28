@@ -872,7 +872,8 @@ void BlaziumCrash::_send_next() {
 #endif
 
 static NO_INLINE void blazium_test_crash() {
-	volatile int *nothing = nullptr;
+	// The pointer itself is volatile too, or the compiler sees the mistake and leaves the call out.
+	volatile int *volatile nothing = nullptr;
 	*nothing = 0xDEAD;
 }
 

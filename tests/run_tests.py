@@ -128,6 +128,7 @@ def check_report(build, kind="crash", in_library=True):
 
 def crash_and_send(game, build, kind, in_library=True):
     game.run(f"build={build}", "consent=yes", "details=1", f"crash={kind}", crash=True)
+    game.crash_output = game.output
     equal(len(game.saved()), 1, "the number of saved dumps")
     assert build not in Service.reports, "the report was sent during the crash"
     result = game.run(f"build={build}", "until_sent=1")
@@ -146,7 +147,7 @@ def test_main_thread(game):
     assert "install_id" not in report, "IDs without a yes to usage data"
     equal(dump.crash_thread, dump.threads[0], "the crashed thread")
     if OPTIONS.debug and sys.platform.startswith("linux"):
-        assert "Program crashed with signal 11" in game.output, "Godot's own trace is missing\n" + game.output
+        assert "Program crashed with signal 11" in game.crash_output, "Godot's own trace is missing\n" + game.crash_output
 
 
 def test_other_thread(game):
