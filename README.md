@@ -26,7 +26,7 @@ One library serves all of them. Every change is tested with games that the offic
 
 Each [release](https://github.com/blazium-games/games_godot/releases) has two:
 
-- **`blazium_games_godot-<version>.zip`**: this extension together with the [Blazium Games addon](https://github.com/blazium-games/games_plugin). The addon has sign-in, lobbies, analytics, script errors, bug reports, remote config and a ready consent window. Take this one for a new project. In the ZIP the addon has small changes for Godot 4.1 and 4.2.
+- **`blazium_games_godot-<version>.zip`**: this extension together with the [Blazium Games addon](https://github.com/blazium-games/games_plugin). The addon has sign-in, lobbies, analytics, script errors, bug reports, remote config and a ready consent window. Take this one for a new project.
 - **`blazium_games_native-<version>.zip`**: only this extension. Take it when you have the addon already, or need only crash reports.
 
 The extension does not replace the addon. It lies in its own folder, `addons/blazium_games_native`, and changes nothing in a project that uses the addon.

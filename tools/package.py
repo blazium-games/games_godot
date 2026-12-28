@@ -10,8 +10,6 @@ import hashlib
 import io
 import json
 import re
-import subprocess
-import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -65,21 +63,6 @@ def write_zip(path, files):
     print(path.relative_to(ROOT), path.stat().st_size, digest)
 
 
-def patch(files):
-    """Makes the addon run in Godot 4.1 and 4.2. A release of the addon with these changes ends the patch."""
-    with tempfile.TemporaryDirectory() as folder:
-        for name in files:
-            if name.startswith("addons/blazium_games/"):
-                path = Path(folder, name)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(files[name])
-        subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
-        subprocess.run(["git", "-c", "core.autocrlf=false", "apply", str(ROOT / "tools/addon_older_godot.patch")], cwd=folder, check=True)
-        for path in Path(folder, "addons").rglob("*"):
-            if path.is_file():
-                files[path.relative_to(folder).as_posix()] = path.read_bytes()
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", help="The release tag. It must be the version in VERSION.")
@@ -120,7 +103,6 @@ def main():
     for name in addon.namelist():
         if name.startswith("addons/blazium_games/") and not name.endswith("/"):
             both[name] = addon.read(name)
-    patch(both)
     both["addons/blazium_games/LICENSE"] = addon.read("LICENSE")
     write_zip(dist / f"blazium_games_godot-{version}.zip", both)
 
