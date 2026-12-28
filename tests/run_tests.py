@@ -243,8 +243,8 @@ def test_launcher(game):
 def export(godot, folder):
     project = folder / "project"
     shutil.copytree(ROOT / "tests/project", project, ignore=shutil.ignore_patterns(".godot", "addons"))
-    version = (ROOT / "VERSION").read_text().strip()
-    with zipfile.ZipFile(ROOT / f"dist/blazium_games_godot-{version}.zip") as archive:
+    release = (ROOT / "VERSION").read_text().strip()
+    with zipfile.ZipFile(ROOT / f"dist/blazium_games_godot-{release}.zip") as archive:
         archive.extractall(project)
     settings = project / "project.godot"
     settings.write_text(settings.read_text().replace(":18473/", f":{OPTIONS.port}/"))
@@ -253,9 +253,14 @@ def export(godot, folder):
         done = subprocess.run([str(godot), "--headless", "--path", str(project), *arguments], capture_output=True, timeout=240)
         return (done.stdout + done.stderr).decode("utf-8", "replace")
 
+    version = [int(number) for number in OPTIONS.godot.split(".")]
+    if version < [4, 3]:
+        presets = project / "export_presets.cfg"
+        presets.write_text(presets.read_text().replace('platform="Linux"', 'platform="Linux/X11"'))
     # Godot 4.3 reads the scripts of a new project before it finds the extension, so look at the second time.
-    editor("--import")
-    output = editor("--import")
+    load = ["--import"] if version >= [4, 3] else ["--editor", "--quit-after", "100"]
+    editor(*load)
+    output = editor(*load)
     assert "SCRIPT ERROR" not in output and "Can't open" not in output, output
     preset = {"windows": "windows", "macos": "macos"}.get(system(), system().replace(".", "_"))
     target = folder / "game" / {"windows": "game.exe", "macos": "game.app"}.get(system(), "game")
@@ -302,6 +307,10 @@ def main():
     results = [json.loads(path.read_text(encoding="utf-8")) for path in (folder / "home/editor").rglob("result.json")] + [
         json.loads(path.read_text(encoding="utf-8")) for path in godot.parent.glob("editor_data/app_userdata/Blazium Games Native Test/result.json")]
     good = [bool(results) and all(result["status"] == EDITOR for result in results)]
+    luau = subprocess.run([str(godot), "--headless", "--path", str(project), "--script", "res://luau_test.gd"], env=editor.env, capture_output=True, timeout=90)
+    text = (luau.stdout + luau.stderr).decode("utf-8", "replace")
+    good.append(luau.returncode == 0 and "LUAU TESTS ENDED" in text and "SCRIPT ERROR" not in text)
+    print("ok     luau" if good[1] else f"FAILED luau\n{text}", flush=True)
     print("ok     editor" if good[0] else f"FAILED editor: {results}\n{(done.stdout + done.stderr).decode('utf-8', 'replace')}", flush=True)
     with ThreadPoolExecutor(OPTIONS.jobs) as pool:
         good += pool.map(run, OPTIONS.only or tests)

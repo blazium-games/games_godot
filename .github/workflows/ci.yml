@@ -78,14 +78,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Every release of Godot in tools/godot.json: the newest one of each version on all systems, the others on Linux.
+  versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tests: ${{ steps.list.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: list
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'END'
+          import json
+          runners = {"windows": "windows-latest", "linux.x86_64": "ubuntu-latest", "linux.arm64": "ubuntu-24.04-arm", "macos": "macos-latest"}
+          pins = json.load(open("tools/godot.json"))
+          print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems]))
+          END
+
   test:
     name: Godot ${{ matrix.godot }} / ${{ matrix.os }}
-    needs: package
+    needs: [package, versions]
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-latest]
-        godot: ["4.3", "4.8"]
+        include: ${{ fromJSON(needs.versions.outputs.tests) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -104,3 +122,14 @@ jobs:
       - name: Crash an exported game (debug template)
         if: always()
         run: python tests/run_tests.py --godot ${{ matrix.godot }} --debug
+
+  # One name for the branch rule, because the list of versions changes.
+  passed:
+    if: always()
+    needs: [build, package, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: '[ "$RESULTS" = "success success success" ]'

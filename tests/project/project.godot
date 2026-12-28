@@ -6,7 +6,7 @@ config_version=5
 config/name="Blazium Games Native Test"
 config/version="1.2.3"
 run/main_scene="res://main.tscn"
-config/features=PackedStringArray("4.3")
+config/features=PackedStringArray("4.1")
 run/flush_stdout_on_print=true
 
 [blazium]
@@ -21,3 +21,7 @@ crash/detect_freezes=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/blazium_games/plugin.cfg", "res://addons/blazium_games_native/plugin.cfg")

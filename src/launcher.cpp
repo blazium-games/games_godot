@@ -6,6 +6,7 @@
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/classes/time.hpp>
 
 #include <cstdint>
 #include <cstring>
@@ -17,6 +18,19 @@
 #endif
 
 using namespace godot;
+
+// The struct of blazium_ownership.h.
+struct BlaziumOwnership {
+	int owned;
+	int owns_edition;
+	int listing_owned;
+	int64_t exp;
+	char user[128];
+	char game[128];
+	char sku[128];
+	char edition[128];
+	char listing[128];
+};
 
 // The names and types of blazium_api_flat.h in https://github.com/blazium-games/games_sdk.
 #define REQUIRED_FUNCTIONS(F) \
@@ -56,6 +70,58 @@ using namespace godot;
 	F(const char *, BlaziumGameServer_VerifyPlayer, (const char *, const char *)) \
 	F(const char *, BlaziumAPI_ServerProgressRead, (const char *, const char *)) \
 	F(const char *, BlaziumGameServer_UnlockAchievement, (const char *, const char *, const char *)) \
+	F(const char *, BlaziumAPI_CreateLobby, (const char *)) \
+	F(const char *, BlaziumAPI_JoinLobby, (const char *)) \
+	F(const char *, BlaziumAPI_LobbyStatus, (const char *)) \
+	F(const char *, BlaziumAPI_LobbySeat, ()) \
+	F(const char *, BlaziumAPI_LeaveLobby, ()) \
+	F(const char *, BlaziumAPI_FetchIce, (const char *)) \
+	F(const char *, BlaziumAPI_RestoreSession, (const char *)) \
+	F(const char *, BlaziumAPI_SignInWithSteamTicket, (const char *)) \
+	F(const char *, BlaziumAPI_ReportInGameBug, (const char *, const char *, const char *, const char *, const char *, const char *, const char *)) \
+	F(const char *, BlaziumAPI_SaveBugReport, (const char *, const char *, const char *, const char *, const char *, const char *, const char *)) \
+	F(const char *, BlaziumAPI_SavedBugReports, ()) \
+	F(const char *, BlaziumAPI_ClearSavedBugReports, ()) \
+	F(const char *, BlaziumAPI_BugNotices, ()) \
+	F(const char *, BlaziumAPI_AckBugNotices, (const char *)) \
+	F(const char *, BlaziumAPI_AckPatchNotices, (const char *)) \
+	F(const char *, BlaziumAPI_RecordEvent, (const char *)) \
+	F(const char *, BlaziumAPI_RecordStandardEvents, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_TransferItem, (const char *, int64_t, int64_t, const char *, const char *)) \
+	F(const char *, BlaziumAPI_SocketItem, (const char *, const char *, int64_t, const char *)) \
+	F(const char *, BlaziumAPI_UnsocketItem, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_SetItemStats, (const char *, const char *, const char *)) \
+	F(const char *, BlaziumAPI_UseItem, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_TrackEvent, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_LevelStart, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_LevelComplete, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_LevelFail, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_CurrencyEarned, (const char *, double, const char *)) \
+	F(const char *, BlaziumAPI_CurrencySpent, (const char *, double, const char *)) \
+	F(const char *, BlaziumAPI_ItemAcquired, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_ItemUsed, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_Purchase, (const char *, int64_t, const char *, const char *)) \
+	F(const char *, BlaziumAPI_AdEvent, (const char *, const char *, const char *)) \
+	F(const char *, BlaziumAPI_ErrorEvent, (const char *, const char *, const char *)) \
+	F(const char *, BlaziumAPI_Screen, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_SetGlobalFields, (const char *)) \
+	F(const char *, BlaziumAPI_SetPlayerGroup, (const char *, const char *)) \
+	F(const char *, BlaziumAPI_StartSession, ()) \
+	F(const char *, BlaziumAPI_EndSession, ()) \
+	F(const char *, BlaziumAPI_SetConsent, (const char *)) \
+	F(const char *, BlaziumAPI_SetConsentForText, (const char *, int32_t)) \
+	F(const char *, BlaziumAPI_FlushEvents, ()) \
+	F(const char *, BlaziumAPI_ResetInstallId, ()) \
+	F(const char *, BlaziumAPI_DeleteMyData, ()) \
+	F(const char *, BlaziumAPI_FetchRemoteConfig, ()) \
+	F(const char *, BlaziumAPI_RemoteConfig, ()) \
+	F(const char *, BlaziumAPI_SetScene, (const char *)) \
+	F(const char *, BlaziumGameServer_RecordEvent, (const char *, const char *, const char *)) \
+	F(const char *, BlaziumAPI_ExportSession, ()) \
+	F(const char *, BlaziumAPI_GetSteamId, ()) \
+	F(const char *, BlaziumAPI_GetSteamExpires, ()) \
+	F(const char *, BlaziumAPI_SetUserDir, (const char *)) \
+	F(int, blazium_ownership_verify, (const char *, const char *, const char *, const char *, int64_t, BlaziumOwnership *)) \
 	F(const char *, BlaziumGameServer_SetStat, (const char *, const char *, const char *, int64_t))
 
 #ifdef _WIN32
@@ -154,6 +220,7 @@ static Dictionary _answer(const char *p_json) {
 }
 
 #define UTF8(m_text) (m_text).utf8().get_data()
+#define JSON_TEXT(m_value) UTF8(JSON::stringify(m_value))
 #define CALL(m_mode, m_function, ...) \
 	if (mode != m_mode) { \
 		return _error("not_started", m_mode == MODE_SERVER ? "Call init_server() first." : "Call init() first."); \
@@ -208,6 +275,10 @@ Dictionary BlaziumLauncher::init() {
 	char message[1024] = {};
 	const int result = mode == MODE_CLIENT ? 0 : api.BlaziumAPI_InitFlat(message);
 	message[sizeof(message) - 1] = 0;
+	if (result == 0 && api.BlaziumAPI_SetUserDir) {
+		// The launcher takes the picture of a bug report only from this folder.
+		api.BlaziumAPI_SetUserDir(UTF8(OS::get_singleton()->get_user_data_dir()));
+	}
 	return _started(result, message, MODE_CLIENT);
 }
 
@@ -248,7 +319,7 @@ void BlaziumLauncher::shutdown() {
 
 void BlaziumLauncher::_follow_frames(bool p_enabled) {
 	SceneTree *tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
-	const Callable callback = callable_mp(this, &BlaziumLauncher::_process_frame);
+	const Callable callback = Callable(this, "_process_frame");
 	if (tree && tree->is_connected("process_frame", callback) != p_enabled) {
 		if (p_enabled) {
 			tree->connect("process_frame", callback);
@@ -391,7 +462,228 @@ Dictionary BlaziumLauncher::server_set_stat(const String &p_server_key, const St
 	CALL(MODE_SERVER, BlaziumGameServer_SetStat, UTF8(p_server_key), UTF8(p_user_uid), UTF8(p_slug), p_value);
 }
 
+Dictionary BlaziumLauncher::create_lobby(const String &p_lobby_type) {
+	CALL(MODE_CLIENT, BlaziumAPI_CreateLobby, UTF8(p_lobby_type));
+}
+
+Dictionary BlaziumLauncher::join_lobby(const String &p_lobby_id) {
+	CALL(MODE_CLIENT, BlaziumAPI_JoinLobby, UTF8(p_lobby_id));
+}
+
+Dictionary BlaziumLauncher::get_lobby_status(const String &p_lobby_id) {
+	CALL(MODE_CLIENT, BlaziumAPI_LobbyStatus, UTF8(p_lobby_id));
+}
+
+Dictionary BlaziumLauncher::get_lobby_seat() {
+	CALL(MODE_CLIENT, BlaziumAPI_LobbySeat);
+}
+
+Dictionary BlaziumLauncher::leave_lobby() {
+	CALL(MODE_CLIENT, BlaziumAPI_LeaveLobby);
+}
+
+Dictionary BlaziumLauncher::fetch_ice(const String &p_session_id) {
+	CALL(MODE_CLIENT, BlaziumAPI_FetchIce, UTF8(p_session_id));
+}
+
+Dictionary BlaziumLauncher::restore_session(const String &p_token) {
+	CALL(MODE_CLIENT, BlaziumAPI_RestoreSession, UTF8(p_token));
+}
+
+Dictionary BlaziumLauncher::sign_in_with_steam_ticket(const String &p_ticket) {
+	CALL(MODE_CLIENT, BlaziumAPI_SignInWithSteamTicket, UTF8(p_ticket));
+}
+
+Dictionary BlaziumLauncher::report_bug(const String &p_message, const String &p_client_version, const String &p_os_name, const String &p_arch, const String &p_log_text, const String &p_build_id, const String &p_screenshot_path) {
+	CALL(MODE_CLIENT, BlaziumAPI_ReportInGameBug, UTF8(p_message), UTF8(p_client_version), UTF8(p_os_name), UTF8(p_arch), UTF8(p_log_text), UTF8(p_build_id), UTF8(p_screenshot_path));
+}
+
+Dictionary BlaziumLauncher::save_bug_report(const String &p_message, const String &p_client_version, const String &p_os_name, const String &p_arch, const String &p_log_text, const String &p_build_id, const String &p_screenshot_path) {
+	CALL(MODE_CLIENT, BlaziumAPI_SaveBugReport, UTF8(p_message), UTF8(p_client_version), UTF8(p_os_name), UTF8(p_arch), UTF8(p_log_text), UTF8(p_build_id), UTF8(p_screenshot_path));
+}
+
+Dictionary BlaziumLauncher::get_saved_bug_reports() {
+	CALL(MODE_CLIENT, BlaziumAPI_SavedBugReports);
+}
+
+Dictionary BlaziumLauncher::clear_saved_bug_reports() {
+	CALL(MODE_CLIENT, BlaziumAPI_ClearSavedBugReports);
+}
+
+Dictionary BlaziumLauncher::get_bug_notices() {
+	CALL(MODE_CLIENT, BlaziumAPI_BugNotices);
+}
+
+Dictionary BlaziumLauncher::ack_bug_notices(const Array &p_uids) {
+	CALL(MODE_CLIENT, BlaziumAPI_AckBugNotices, JSON_TEXT(p_uids));
+}
+
+Dictionary BlaziumLauncher::ack_patch_notices(const Array &p_uids) {
+	CALL(MODE_CLIENT, BlaziumAPI_AckPatchNotices, JSON_TEXT(p_uids));
+}
+
+Dictionary BlaziumLauncher::record_event(const String &p_event_name) {
+	CALL(MODE_CLIENT, BlaziumAPI_RecordEvent, UTF8(p_event_name));
+}
+
+Dictionary BlaziumLauncher::record_standard_events(const String &p_build_id, const String &p_device_uid) {
+	CALL(MODE_CLIENT, BlaziumAPI_RecordStandardEvents, UTF8(p_build_id), UTF8(p_device_uid));
+}
+
+Dictionary BlaziumLauncher::transfer_item(const Array &p_item_ids, int64_t p_itemdef_id, int64_t p_count, const String &p_direction, const String &p_request_id) {
+	CALL(MODE_CLIENT, BlaziumAPI_TransferItem, JSON_TEXT(p_item_ids), p_itemdef_id, p_count, UTF8(p_direction), UTF8(p_request_id));
+}
+
+Dictionary BlaziumLauncher::socket_item(const String &p_parent_id, const String &p_child_id, int64_t p_index, const String &p_request_id) {
+	CALL(MODE_CLIENT, BlaziumAPI_SocketItem, UTF8(p_parent_id), UTF8(p_child_id), p_index, UTF8(p_request_id));
+}
+
+Dictionary BlaziumLauncher::unsocket_item(const String &p_child_id, const String &p_request_id) {
+	CALL(MODE_CLIENT, BlaziumAPI_UnsocketItem, UTF8(p_child_id), UTF8(p_request_id));
+}
+
+Dictionary BlaziumLauncher::set_item_stats(const String &p_item_id, const Dictionary &p_stats, const String &p_request_id) {
+	CALL(MODE_CLIENT, BlaziumAPI_SetItemStats, UTF8(p_item_id), JSON_TEXT(p_stats), UTF8(p_request_id));
+}
+
+Dictionary BlaziumLauncher::use_item(const String &p_item_id, const String &p_request_id) {
+	CALL(MODE_CLIENT, BlaziumAPI_UseItem, UTF8(p_item_id), UTF8(p_request_id));
+}
+
+Dictionary BlaziumLauncher::track_event(const String &p_event_name, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_TrackEvent, UTF8(p_event_name), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::level_start(const String &p_level, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_LevelStart, UTF8(p_level), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::level_complete(const String &p_level, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_LevelComplete, UTF8(p_level), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::level_fail(const String &p_level, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_LevelFail, UTF8(p_level), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::currency_earned(const String &p_currency, double p_amount, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_CurrencyEarned, UTF8(p_currency), p_amount, JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::currency_spent(const String &p_currency, double p_amount, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_CurrencySpent, UTF8(p_currency), p_amount, JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::item_acquired(const String &p_item_id, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_ItemAcquired, UTF8(p_item_id), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::item_used(const String &p_item_id, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_ItemUsed, UTF8(p_item_id), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::purchase(const String &p_currency, int64_t p_amount_cents, const String &p_item_id, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_Purchase, UTF8(p_currency), p_amount_cents, UTF8(p_item_id), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::ad_event(const String &p_action, const String &p_ad_type, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_AdEvent, UTF8(p_action), UTF8(p_ad_type), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::error_event(const String &p_severity, const String &p_message, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_ErrorEvent, UTF8(p_severity), UTF8(p_message), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::screen(const String &p_screen_name, const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_Screen, UTF8(p_screen_name), JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::set_global_fields(const Dictionary &p_fields) {
+	CALL(MODE_CLIENT, BlaziumAPI_SetGlobalFields, JSON_TEXT(p_fields));
+}
+
+Dictionary BlaziumLauncher::set_player_group(const String &p_group, const String &p_value) {
+	CALL(MODE_CLIENT, BlaziumAPI_SetPlayerGroup, UTF8(p_group), UTF8(p_value));
+}
+
+Dictionary BlaziumLauncher::start_session() {
+	CALL(MODE_CLIENT, BlaziumAPI_StartSession);
+}
+
+Dictionary BlaziumLauncher::end_session() {
+	CALL(MODE_CLIENT, BlaziumAPI_EndSession);
+}
+
+Dictionary BlaziumLauncher::set_consent(const Dictionary &p_choices) {
+	CALL(MODE_CLIENT, BlaziumAPI_SetConsent, JSON_TEXT(p_choices));
+}
+
+Dictionary BlaziumLauncher::set_consent_for_text(const Dictionary &p_choices, int64_t p_text) {
+	CALL(MODE_CLIENT, BlaziumAPI_SetConsentForText, JSON_TEXT(p_choices), int32_t(p_text));
+}
+
+Dictionary BlaziumLauncher::flush_events() {
+	CALL(MODE_CLIENT, BlaziumAPI_FlushEvents);
+}
+
+Dictionary BlaziumLauncher::reset_install_id() {
+	CALL(MODE_CLIENT, BlaziumAPI_ResetInstallId);
+}
+
+Dictionary BlaziumLauncher::delete_my_data() {
+	CALL(MODE_CLIENT, BlaziumAPI_DeleteMyData);
+}
+
+Dictionary BlaziumLauncher::fetch_remote_config() {
+	CALL(MODE_CLIENT, BlaziumAPI_FetchRemoteConfig);
+}
+
+Dictionary BlaziumLauncher::get_remote_config() {
+	CALL(MODE_CLIENT, BlaziumAPI_RemoteConfig);
+}
+
+Dictionary BlaziumLauncher::set_scene(const String &p_scene_name) {
+	CALL(MODE_CLIENT, BlaziumAPI_SetScene, UTF8(p_scene_name));
+}
+
+Dictionary BlaziumLauncher::server_record_event(const String &p_server_key, const String &p_user_uid, const String &p_event_name) {
+	CALL(MODE_SERVER, BlaziumGameServer_RecordEvent, UTF8(p_server_key), UTF8(p_user_uid), UTF8(p_event_name));
+}
+
+String BlaziumLauncher::export_session() const {
+	USER_TEXT(BlaziumAPI_ExportSession);
+}
+
+String BlaziumLauncher::get_steam_id() const {
+	USER_TEXT(BlaziumAPI_GetSteamId);
+}
+
+String BlaziumLauncher::get_steam_expires() const {
+	USER_TEXT(BlaziumAPI_GetSteamExpires);
+}
+
+Dictionary BlaziumLauncher::server_verify_ownership(const String &p_server_key, const Dictionary &p_ownership, const String &p_user_uid, const String &p_game_uid) {
+	if (!is_available() || !api.blazium_ownership_verify) {
+		return _error("no_library", "The Blazium library is not beside the game, or this system has none.");
+	}
+	BlaziumOwnership ownership = {};
+	const int64_t now = int64_t(Time::get_singleton()->get_unix_time_from_system());
+	if (api.blazium_ownership_verify(JSON_TEXT(p_ownership), UTF8(p_server_key), UTF8(p_user_uid), UTF8(p_game_uid), now, &ownership) != 1) {
+		return _error("not_valid", "The statement is not from Blazium, is for another player or game, or is too old.");
+	}
+	Dictionary answer;
+	answer["ok"] = true;
+	answer["owned"] = ownership.owned == 1;
+	answer["owns_edition"] = ownership.owns_edition == 1;
+	answer["listing_owned"] = ownership.listing_owned == 1;
+	answer["edition"] = String::utf8(ownership.edition);
+	answer["listing_uid"] = String::utf8(ownership.listing);
+	answer["expires_at"] = ownership.exp;
+	return answer;
+}
+
 void BlaziumLauncher::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("_process_frame"), &BlaziumLauncher::_process_frame);
 	ClassDB::bind_method(D_METHOD("is_available"), &BlaziumLauncher::is_available);
 	ClassDB::bind_method(D_METHOD("is_running"), &BlaziumLauncher::is_running);
 	ClassDB::bind_method(D_METHOD("init"), &BlaziumLauncher::init);
@@ -422,6 +714,57 @@ void BlaziumLauncher::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("server_get_progress", "server_key", "user_uid"), &BlaziumLauncher::server_get_progress);
 	ClassDB::bind_method(D_METHOD("server_unlock_achievement", "server_key", "user_uid", "slug"), &BlaziumLauncher::server_unlock_achievement);
 	ClassDB::bind_method(D_METHOD("server_set_stat", "server_key", "user_uid", "slug", "value"), &BlaziumLauncher::server_set_stat);
+	ClassDB::bind_method(D_METHOD("create_lobby", "lobby_type"), &BlaziumLauncher::create_lobby);
+	ClassDB::bind_method(D_METHOD("join_lobby", "lobby_id"), &BlaziumLauncher::join_lobby);
+	ClassDB::bind_method(D_METHOD("get_lobby_status", "lobby_id"), &BlaziumLauncher::get_lobby_status);
+	ClassDB::bind_method(D_METHOD("get_lobby_seat"), &BlaziumLauncher::get_lobby_seat);
+	ClassDB::bind_method(D_METHOD("leave_lobby"), &BlaziumLauncher::leave_lobby);
+	ClassDB::bind_method(D_METHOD("fetch_ice", "session_id"), &BlaziumLauncher::fetch_ice);
+	ClassDB::bind_method(D_METHOD("restore_session", "token"), &BlaziumLauncher::restore_session);
+	ClassDB::bind_method(D_METHOD("sign_in_with_steam_ticket", "ticket"), &BlaziumLauncher::sign_in_with_steam_ticket);
+	ClassDB::bind_method(D_METHOD("report_bug", "message", "client_version", "os_name", "arch", "log_text", "build_id", "screenshot_path"), &BlaziumLauncher::report_bug, DEFVAL(String()), DEFVAL(String()), DEFVAL(String()), DEFVAL(String()), DEFVAL(String()), DEFVAL(String()));
+	ClassDB::bind_method(D_METHOD("save_bug_report", "message", "client_version", "os_name", "arch", "log_text", "build_id", "screenshot_path"), &BlaziumLauncher::save_bug_report, DEFVAL(String()), DEFVAL(String()), DEFVAL(String()), DEFVAL(String()), DEFVAL(String()), DEFVAL(String()));
+	ClassDB::bind_method(D_METHOD("get_saved_bug_reports"), &BlaziumLauncher::get_saved_bug_reports);
+	ClassDB::bind_method(D_METHOD("clear_saved_bug_reports"), &BlaziumLauncher::clear_saved_bug_reports);
+	ClassDB::bind_method(D_METHOD("get_bug_notices"), &BlaziumLauncher::get_bug_notices);
+	ClassDB::bind_method(D_METHOD("ack_bug_notices", "uids"), &BlaziumLauncher::ack_bug_notices);
+	ClassDB::bind_method(D_METHOD("ack_patch_notices", "uids"), &BlaziumLauncher::ack_patch_notices);
+	ClassDB::bind_method(D_METHOD("record_event", "event_name"), &BlaziumLauncher::record_event);
+	ClassDB::bind_method(D_METHOD("record_standard_events", "build_id", "device_uid"), &BlaziumLauncher::record_standard_events, DEFVAL(String()));
+	ClassDB::bind_method(D_METHOD("transfer_item", "item_ids", "itemdef_id", "count", "direction", "request_id"), &BlaziumLauncher::transfer_item);
+	ClassDB::bind_method(D_METHOD("socket_item", "parent_id", "child_id", "index", "request_id"), &BlaziumLauncher::socket_item);
+	ClassDB::bind_method(D_METHOD("unsocket_item", "child_id", "request_id"), &BlaziumLauncher::unsocket_item);
+	ClassDB::bind_method(D_METHOD("set_item_stats", "item_id", "stats", "request_id"), &BlaziumLauncher::set_item_stats);
+	ClassDB::bind_method(D_METHOD("use_item", "item_id", "request_id"), &BlaziumLauncher::use_item);
+	ClassDB::bind_method(D_METHOD("track_event", "event_name", "fields"), &BlaziumLauncher::track_event, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("level_start", "level", "fields"), &BlaziumLauncher::level_start, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("level_complete", "level", "fields"), &BlaziumLauncher::level_complete, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("level_fail", "level", "fields"), &BlaziumLauncher::level_fail, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("currency_earned", "currency", "amount", "fields"), &BlaziumLauncher::currency_earned, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("currency_spent", "currency", "amount", "fields"), &BlaziumLauncher::currency_spent, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("item_acquired", "item_id", "fields"), &BlaziumLauncher::item_acquired, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("item_used", "item_id", "fields"), &BlaziumLauncher::item_used, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("purchase", "currency", "amount_cents", "item_id", "fields"), &BlaziumLauncher::purchase, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("ad_event", "action", "ad_type", "fields"), &BlaziumLauncher::ad_event, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("error_event", "severity", "message", "fields"), &BlaziumLauncher::error_event, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("screen", "screen_name", "fields"), &BlaziumLauncher::screen, DEFVAL(Dictionary()));
+	ClassDB::bind_method(D_METHOD("set_global_fields", "fields"), &BlaziumLauncher::set_global_fields);
+	ClassDB::bind_method(D_METHOD("set_player_group", "group", "value"), &BlaziumLauncher::set_player_group);
+	ClassDB::bind_method(D_METHOD("start_session"), &BlaziumLauncher::start_session);
+	ClassDB::bind_method(D_METHOD("end_session"), &BlaziumLauncher::end_session);
+	ClassDB::bind_method(D_METHOD("set_consent", "choices"), &BlaziumLauncher::set_consent);
+	ClassDB::bind_method(D_METHOD("set_consent_for_text", "choices", "text"), &BlaziumLauncher::set_consent_for_text);
+	ClassDB::bind_method(D_METHOD("flush_events"), &BlaziumLauncher::flush_events);
+	ClassDB::bind_method(D_METHOD("reset_install_id"), &BlaziumLauncher::reset_install_id);
+	ClassDB::bind_method(D_METHOD("delete_my_data"), &BlaziumLauncher::delete_my_data);
+	ClassDB::bind_method(D_METHOD("fetch_remote_config"), &BlaziumLauncher::fetch_remote_config);
+	ClassDB::bind_method(D_METHOD("get_remote_config"), &BlaziumLauncher::get_remote_config);
+	ClassDB::bind_method(D_METHOD("set_scene", "scene_name"), &BlaziumLauncher::set_scene);
+	ClassDB::bind_method(D_METHOD("server_record_event", "server_key", "user_uid", "event_name"), &BlaziumLauncher::server_record_event);
+	ClassDB::bind_method(D_METHOD("export_session"), &BlaziumLauncher::export_session);
+	ClassDB::bind_method(D_METHOD("get_steam_id"), &BlaziumLauncher::get_steam_id);
+	ClassDB::bind_method(D_METHOD("get_steam_expires"), &BlaziumLauncher::get_steam_expires);
+	ClassDB::bind_method(D_METHOD("server_verify_ownership", "server_key", "ownership", "user_uid", "game_uid"), &BlaziumLauncher::server_verify_ownership);
 
 	ADD_SIGNAL(MethodInfo("connection_changed", PropertyInfo(Variant::BOOL, "connected")));
 	ADD_SIGNAL(MethodInfo("user_changed", PropertyInfo(Variant::BOOL, "logged_on")));

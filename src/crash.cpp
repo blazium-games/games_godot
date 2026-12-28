@@ -188,7 +188,7 @@ void BlaziumCrash::start() {
 	started = true;
 	_update();
 	if (status != STATUS_ENGINE && status != STATUS_EDITOR) {
-		callable_mp(this, &BlaziumCrash::_attach).call_deferred();
+		call_deferred("_attach");
 	}
 }
 
@@ -493,8 +493,8 @@ void BlaziumCrash::_attach() {
 		return; // A game with its own main loop. Crashes are saved, and the game sends them.
 	}
 	attached = true;
-	tree->connect("process_frame", callable_mp(this, &BlaziumCrash::_process_frame));
-	tree->get_root()->connect("tree_exiting", callable_mp(this, &BlaziumCrash::_detach));
+	tree->connect("process_frame", Callable(this, "_process_frame"));
+	tree->get_root()->connect("tree_exiting", Callable(this, "_detach"));
 	// Let the game finish its first frames before anything is sent.
 	startup_frames = 10;
 }
@@ -729,7 +729,7 @@ Error BlaziumCrash::send_report(const String &p_id) {
 	cancel.store(false);
 	finished.store(false);
 	thread.instantiate();
-	if (thread->start(callable_mp(this, &BlaziumCrash::_send_worker)) != OK) {
+	if (thread->start(Callable(this, "_send_worker")) != OK) {
 		thread.unref();
 		return ERR_CANT_CREATE;
 	}
@@ -903,6 +903,10 @@ void BlaziumCrash::induce_crash(CrashKind p_kind) {
 // ---- Binding -----------------------------------------------------------------------------------
 
 void BlaziumCrash::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("_attach"), &BlaziumCrash::_attach);
+	ClassDB::bind_method(D_METHOD("_process_frame"), &BlaziumCrash::_process_frame);
+	ClassDB::bind_method(D_METHOD("_detach"), &BlaziumCrash::_detach);
+	ClassDB::bind_method(D_METHOD("_send_worker"), &BlaziumCrash::_send_worker);
 	ClassDB::bind_method(D_METHOD("get_status"), &BlaziumCrash::get_status);
 	ClassDB::bind_method(D_METHOD("is_active"), &BlaziumCrash::is_active);
 	ClassDB::bind_method(D_METHOD("configure", "game_uid", "build_id"), &BlaziumCrash::configure, DEFVAL(String()));

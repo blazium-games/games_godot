@@ -49,6 +49,58 @@ public:
 	godot::Dictionary server_unlock_achievement(const godot::String &p_server_key, const godot::String &p_user_uid, const godot::String &p_slug);
 	godot::Dictionary server_set_stat(const godot::String &p_server_key, const godot::String &p_user_uid, const godot::String &p_slug, int64_t p_value);
 
+	godot::Dictionary create_lobby(const godot::String &p_lobby_type);
+	godot::Dictionary join_lobby(const godot::String &p_lobby_id);
+	godot::Dictionary get_lobby_status(const godot::String &p_lobby_id);
+	godot::Dictionary get_lobby_seat();
+	godot::Dictionary leave_lobby();
+	godot::Dictionary fetch_ice(const godot::String &p_session_id);
+	godot::Dictionary restore_session(const godot::String &p_token);
+	godot::Dictionary sign_in_with_steam_ticket(const godot::String &p_ticket);
+	godot::Dictionary report_bug(const godot::String &p_message, const godot::String &p_client_version, const godot::String &p_os_name, const godot::String &p_arch, const godot::String &p_log_text, const godot::String &p_build_id, const godot::String &p_screenshot_path);
+	godot::Dictionary save_bug_report(const godot::String &p_message, const godot::String &p_client_version, const godot::String &p_os_name, const godot::String &p_arch, const godot::String &p_log_text, const godot::String &p_build_id, const godot::String &p_screenshot_path);
+	godot::Dictionary get_saved_bug_reports();
+	godot::Dictionary clear_saved_bug_reports();
+	godot::Dictionary get_bug_notices();
+	godot::Dictionary ack_bug_notices(const godot::Array &p_uids);
+	godot::Dictionary ack_patch_notices(const godot::Array &p_uids);
+	godot::Dictionary record_event(const godot::String &p_event_name);
+	godot::Dictionary record_standard_events(const godot::String &p_build_id, const godot::String &p_device_uid);
+	godot::Dictionary transfer_item(const godot::Array &p_item_ids, int64_t p_itemdef_id, int64_t p_count, const godot::String &p_direction, const godot::String &p_request_id);
+	godot::Dictionary socket_item(const godot::String &p_parent_id, const godot::String &p_child_id, int64_t p_index, const godot::String &p_request_id);
+	godot::Dictionary unsocket_item(const godot::String &p_child_id, const godot::String &p_request_id);
+	godot::Dictionary set_item_stats(const godot::String &p_item_id, const godot::Dictionary &p_stats, const godot::String &p_request_id);
+	godot::Dictionary use_item(const godot::String &p_item_id, const godot::String &p_request_id);
+	godot::Dictionary track_event(const godot::String &p_event_name, const godot::Dictionary &p_fields);
+	godot::Dictionary level_start(const godot::String &p_level, const godot::Dictionary &p_fields);
+	godot::Dictionary level_complete(const godot::String &p_level, const godot::Dictionary &p_fields);
+	godot::Dictionary level_fail(const godot::String &p_level, const godot::Dictionary &p_fields);
+	godot::Dictionary currency_earned(const godot::String &p_currency, double p_amount, const godot::Dictionary &p_fields);
+	godot::Dictionary currency_spent(const godot::String &p_currency, double p_amount, const godot::Dictionary &p_fields);
+	godot::Dictionary item_acquired(const godot::String &p_item_id, const godot::Dictionary &p_fields);
+	godot::Dictionary item_used(const godot::String &p_item_id, const godot::Dictionary &p_fields);
+	godot::Dictionary purchase(const godot::String &p_currency, int64_t p_amount_cents, const godot::String &p_item_id, const godot::Dictionary &p_fields);
+	godot::Dictionary ad_event(const godot::String &p_action, const godot::String &p_ad_type, const godot::Dictionary &p_fields);
+	godot::Dictionary error_event(const godot::String &p_severity, const godot::String &p_message, const godot::Dictionary &p_fields);
+	godot::Dictionary screen(const godot::String &p_screen_name, const godot::Dictionary &p_fields);
+	godot::Dictionary set_global_fields(const godot::Dictionary &p_fields);
+	godot::Dictionary set_player_group(const godot::String &p_group, const godot::String &p_value);
+	godot::Dictionary start_session();
+	godot::Dictionary end_session();
+	godot::Dictionary set_consent(const godot::Dictionary &p_choices);
+	godot::Dictionary set_consent_for_text(const godot::Dictionary &p_choices, int64_t p_text);
+	godot::Dictionary flush_events();
+	godot::Dictionary reset_install_id();
+	godot::Dictionary delete_my_data();
+	godot::Dictionary fetch_remote_config();
+	godot::Dictionary get_remote_config();
+	godot::Dictionary set_scene(const godot::String &p_scene_name);
+	godot::Dictionary server_record_event(const godot::String &p_server_key, const godot::String &p_user_uid, const godot::String &p_event_name);
+	godot::String export_session() const;
+	godot::String get_steam_id() const;
+	godot::String get_steam_expires() const;
+	godot::Dictionary server_verify_ownership(const godot::String &p_server_key, const godot::Dictionary &p_ownership, const godot::String &p_user_uid, const godot::String &p_game_uid);
+
 protected:
 	static void _bind_methods();
 

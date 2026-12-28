@@ -1,4 +1,135 @@
 {
+	"4.1": {
+		"linux.x86_64": {
+			"program": "Godot_v4.1-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "0a7000b46f3e2cacdd11ecce176d8fbfe23d55991aeb44c02435da2a9ee99a2a",
+			"templates": {
+				"linux_debug.x86_64": "68da418a69358ab71ef6ff7de8e7c569dcc6f46b31d5fd881b4741edf061b196",
+				"linux_release.x86_64": "cd693bfb23467b37348bff209d7fd9bc11572bb43d3c63cbb81ec34f1b94a04d"
+			}
+		}
+	},
+	"4.1.1": {
+		"linux.x86_64": {
+			"program": "Godot_v4.1.1-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "5921d3f5d62578588d7c013e53a4bf597f6011076b0daab658552a722a71130c",
+			"templates": {
+				"linux_debug.x86_64": "24cc0e5724058f49831d906dddcfbc5c2eaf5e784cdaf3e61ca26d98a1a18842",
+				"linux_release.x86_64": "9ee46f3566b8216d13a3c53f28c080cfbbbfb5de8c6371f800b42a9995ae3c42"
+			}
+		}
+	},
+	"4.1.2": {
+		"linux.x86_64": {
+			"program": "Godot_v4.1.2-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "7ecd9223d34c2c88a1793f50404b6640615588f0a18dbe4a0018154b42259ce8",
+			"templates": {
+				"linux_debug.x86_64": "40d437f7dfb15404f23f0cd0bcd0a703299729233f7f45c3b02a9d9168382f6a",
+				"linux_release.x86_64": "ddf34532421a9b8a5373df7de6001baab294225ba3db75fd856a5ee2d2dca1c7"
+			}
+		}
+	},
+	"4.1.3": {
+		"linux.x86_64": {
+			"program": "Godot_v4.1.3-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "46b51e88ce4bfc399648573a4ad2fdb7fec2b15b970dc442e12da34a9534141f",
+			"templates": {
+				"linux_debug.x86_64": "009c9794f92c9ca52e1621fcfe9f3f1172f4d0ef388d728c01148d710e1aef35",
+				"linux_release.x86_64": "74fcad506f3a9bf857a1375d44a90b27a73843a3393b986206a30ca47e96e5e0"
+			}
+		}
+	},
+	"4.1.4": {
+		"windows": {
+			"program": "Godot_v4.1.4-stable_win64.exe",
+			"editor": "win64.exe.zip",
+			"editor_sha256": "6f38aa8298c87491c5ac4e6c88adae67001f2a0b98623bc0706b8449727f313d",
+			"templates": {
+				"windows_debug_x86_64.exe": "ea1fa6d68f877ab742a2332333c197d48678e8e1ed642ef7781fdd357964aca8",
+				"windows_release_x86_64.exe": "ef08ec09387268d12faa6fddd87b14e5127424a50bee5c1e0704d0ca278f08e7"
+			}
+		},
+		"linux.x86_64": {
+			"program": "Godot_v4.1.4-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "97b143190039adc8325cb10be0dc18b33ed279fd0a45e3c23c80365ff4a7d6aa",
+			"templates": {
+				"linux_debug.x86_64": "bd951d8e370803ca2f68c64c5309053b58f083ecde9f0f5312da39769dd8505f",
+				"linux_release.x86_64": "331a4e391e5320d575116671fdb663807d6a2cfa08188298facce1885f206ee3"
+			}
+		},
+		"macos": {
+			"program": "Godot.app/Contents/MacOS/Godot",
+			"editor": "macos.universal.zip",
+			"editor_sha256": "6ef7dd271b7a7868c60e16357cd3085b12b892967daf84aa491c38108565d94d",
+			"templates": {
+				"macos.zip": "abbc2815faf7c8341247c93187b11bc0a13a064bb9432a89df8f9e5efe8d9c14"
+			}
+		}
+	},
+	"4.2": {
+		"linux.x86_64": {
+			"program": "Godot_v4.2-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "d7b8670e5502f740a21178b433ec2e6678c250cb8d7a40b2934c32dfabccee58",
+			"templates": {
+				"linux_debug.x86_64": "23f9ee6445977fed898f6318df42d1e8bdb7f50ffcf9b5cdd9e11a049e5173df",
+				"linux_release.x86_64": "e897f3096b419a5397e55192ed48b2dd6df3ee254953a8b901eb7d4f446f1c30"
+			}
+		}
+	},
+	"4.2.1": {
+		"linux.x86_64": {
+			"program": "Godot_v4.2.1-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "86311a9e75b7445eb4215312e604df1f69c72d4641af3e67049e30356ae37660",
+			"templates": {
+				"linux_debug.x86_64": "bd3bc58202d22ec2dcd4603620495f186bf5d8ef73cae219e45bd23c5d438733",
+				"linux_release.x86_64": "7a25c5e19c1cc106b98f30607600b044b484df18607baa0e5933847759fc5512"
+			}
+		}
+	},
+	"4.2.2": {
+		"windows": {
+			"program": "Godot_v4.2.2-stable_win64.exe",
+			"editor": "win64.exe.zip",
+			"editor_sha256": "2cf95ae03bf78f88c0da246e7e691348c895928b4ed6defa6bab302ad91c85b0",
+			"templates": {
+				"windows_debug_x86_64.exe": "3e60a5bec400bc79fd063253580b9583b41e80f878a249dbc06e1aaf1d4bba87",
+				"windows_release_x86_64.exe": "0abfdc1fcae18e128a2dc6a1f5f8f5b717060929e62548e3d5efcd4124311388"
+			}
+		},
+		"linux.x86_64": {
+			"program": "Godot_v4.2.2-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "69eb9881e1b82ab93924c83106a7c031497f252bc0c08e199e4da6380072d6ef",
+			"templates": {
+				"linux_debug.x86_64": "8a9da13aeaadb6c51276d5bdd34117bbbc2bdfad4b696f2abb92f60e22ecae1c",
+				"linux_release.x86_64": "49db0d5082faa83283d140c90da109b3407a5d72c17ab97742b132ba7e615316"
+			}
+		},
+		"linux.arm64": {
+			"program": "Godot_v4.2.2-stable_linux.arm64",
+			"editor": "linux.arm64.zip",
+			"editor_sha256": "48b905ad044add28fc8bc3bdf8acfd845a2e372e7db4cc5b7d34fa56af696bce",
+			"templates": {
+				"linux_debug.arm64": "a91e5cc900701264cc08099de1aea16eeab44974ab235cf05a7df9ec744228dc",
+				"linux_release.arm64": "a72a18db47b2ccf790fd5a53a5b9028044a2a22ed0c812ca2daaf6e0644fbd7c"
+			}
+		},
+		"macos": {
+			"program": "Godot.app/Contents/MacOS/Godot",
+			"editor": "macos.universal.zip",
+			"editor_sha256": "57646027e4b304dc65570b3f29d78a7eefa862e287d4e99f432bc381143d1ec5",
+			"templates": {
+				"macos.zip": "366d467b22b58be0e96890c3e18a44a58cc8c106148428cb2705a9f0aceb8c03"
+			}
+		}
+	},
 	"4.3": {
 		"windows": {
 			"program": "Godot_v4.3-stable_win64.exe",
@@ -33,6 +164,242 @@
 			"editor_sha256": "d17940b913b3f3bf54c941eeb09042099d93865c6e2638e09e20f7c649aa474a",
 			"templates": {
 				"macos.zip": "ab98f9c23be92de958aedb9231ae5e4ae24b34a93dbd8172b5b643719fb0ada1"
+			}
+		}
+	},
+	"4.4": {
+		"linux.x86_64": {
+			"program": "Godot_v4.4-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "05d2c4d6f9b52a620df4b8b9bdd5113a1a53ea83f6edd16042d609fd24ec75a4",
+			"templates": {
+				"linux_debug.x86_64": "e2b24313207b8575143b7311c695d01fc76a2eeaff664536a05746987349842b",
+				"linux_release.x86_64": "105092eb85808f264d883bae028b144353bd337124ccef160a1c212306cb710b"
+			}
+		}
+	},
+	"4.4.1": {
+		"windows": {
+			"program": "Godot_v4.4.1-stable_win64.exe",
+			"editor": "win64.exe.zip",
+			"editor_sha256": "1c729738f42e43036a7147838aa9fa56d62101cf90884f315e1ab525e8e69d61",
+			"templates": {
+				"windows_debug_x86_64.exe": "66b9216ef9fb127f33a357f048ad2f32e10b5311266a0b04925ef5780f760b9e",
+				"windows_release_x86_64.exe": "b493c1d53fb915f7805f360cfe42d1c3126e720dfc234a4b0f2feb99200f9a4b"
+			}
+		},
+		"linux.x86_64": {
+			"program": "Godot_v4.4.1-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "d6e382fb531019f85630c1f485a561a0d20c4a2344b6c3847735cfee7da812aa",
+			"templates": {
+				"linux_debug.x86_64": "54b5dd448d717036c59410a6451e2fae5aeaed6ec145a659c261003a41e92b3f",
+				"linux_release.x86_64": "820f3fec74869f088dc4509737a5d30a8b54208a75d148ec26da9e0e839d9d9a"
+			}
+		},
+		"linux.arm64": {
+			"program": "Godot_v4.4.1-stable_linux.arm64",
+			"editor": "linux.arm64.zip",
+			"editor_sha256": "07e170b208f91a5bd663fae40f2731fdba1ee3380e4fea90a0d0131e0d3522df",
+			"templates": {
+				"linux_debug.arm64": "4eb4c723e54ac81ebd87d981baeda89e8214f3a5f14b83d556f5870baad5377e",
+				"linux_release.arm64": "6f65903cf58c45375ebd53f5b7589e5367026a163559d6c960ba214195429bf5"
+			}
+		},
+		"macos": {
+			"program": "Godot.app/Contents/MacOS/Godot",
+			"editor": "macos.universal.zip",
+			"editor_sha256": "6c670596d21afb7917c739d0b85b10b4ac6a44051ffa2a672f90bc7da5062864",
+			"templates": {
+				"macos.zip": "1e955db74f0d012f379efaf1b526be3b32ae5be675868dc4ead86b807212474d"
+			}
+		}
+	},
+	"4.5": {
+		"linux.x86_64": {
+			"program": "Godot_v4.5-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "c7316e1fd782ad276a4d985a7673b5976eaaa8d90561a2bea5289210dc53e9ba",
+			"templates": {
+				"linux_debug.x86_64": "b6a68502ed447e0ba62c51ddbc4782979d4820b6547a0d3ccd21fe260a4e512b",
+				"linux_release.x86_64": "5c5bb99f18912e18e990ad3d27d81c08f6971fe8f0a8b33930f1015544cf385e"
+			}
+		}
+	},
+	"4.5.1": {
+		"linux.x86_64": {
+			"program": "Godot_v4.5.1-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd",
+			"templates": {
+				"linux_debug.x86_64": "757474b428da82739c62542f28ae8a532c5677c1a4521a15d59263decc3faad9",
+				"linux_release.x86_64": "54cc228405e5be61934192e3bc5461c91dcb4a3275578b29a869557a4322e79c"
+			}
+		}
+	},
+	"4.5.2": {
+		"windows": {
+			"program": "Godot_v4.5.2-stable_win64.exe",
+			"editor": "win64.exe.zip",
+			"editor_sha256": "3766090865330ab2a0ed33594520394b711c620b1378f9223904faeef60f2f14",
+			"templates": {
+				"windows_debug_x86_64.exe": "fbb47effe54a5ae8cc4bf4fad0b4497840b17b68aa2cf5e5ded98beb2b3ec3ce",
+				"windows_release_x86_64.exe": "9a31dd7da135283b27d47a6d747550b0e9e1a47a02ea00c79b25c81632ebdfb6"
+			}
+		},
+		"linux.x86_64": {
+			"program": "Godot_v4.5.2-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "87f6e6be292929e363d15ed9052f277b2ba4e95ed994e1e099048097be2dfd03",
+			"templates": {
+				"linux_debug.x86_64": "394d88ea9f1703af93f48799d2fbc6c667ec3cfadc36c5b54b2288067367ff83",
+				"linux_release.x86_64": "3c0994716982c2f557f7738a789269074520ac0c0a3f11bb7a84a34ee96c683d"
+			}
+		},
+		"linux.arm64": {
+			"program": "Godot_v4.5.2-stable_linux.arm64",
+			"editor": "linux.arm64.zip",
+			"editor_sha256": "97ad6d1b74020bd591520e4f8810c6a07451af75eefa0932f57daeb805124618",
+			"templates": {
+				"linux_debug.arm64": "4fa9cc1476e883c989be600f6aa76c4c53929f8589580ae171f2396d17256f45",
+				"linux_release.arm64": "26328ac05d45392bc1e7d5bacd2debf59f1a80087c7a91f0740b4635f5f72f4a"
+			}
+		},
+		"macos": {
+			"program": "Godot.app/Contents/MacOS/Godot",
+			"editor": "macos.universal.zip",
+			"editor_sha256": "2a3f35cf5813b0d26e3f4c15dabc5e7c58407fceec7bae5291740772f72d141a",
+			"templates": {
+				"macos.zip": "9014a4cda965022637f717bae7b0f361db5978f280d4b54021ad1f301c4c9c3d"
+			}
+		}
+	},
+	"4.6": {
+		"linux.x86_64": {
+			"program": "Godot_v4.6-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "6bcc59dfd1d670e918c77eae06e82b9dc5699de13d353dc3a4b3b6b307b6dc06",
+			"templates": {
+				"linux_debug.x86_64": "dc1f3d45b5c1ce6d968fbc7675a8263b681d44b90a718c858b9b28c6037b5764",
+				"linux_release.x86_64": "5428bb628fc47a909f10c85cc989a52a336ad0f8caec91b2d8791cc9042b28d4"
+			}
+		}
+	},
+	"4.6.1": {
+		"linux.x86_64": {
+			"program": "Godot_v4.6.1-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "cecd0cb6b55e931318a9d7237dc4197d69ea914966787a454808523626e2789f",
+			"templates": {
+				"linux_debug.x86_64": "26e471e14cb8315b7e3546e33ebbc3da80bc203806b3584c381dd5388353c657",
+				"linux_release.x86_64": "9e86efcd7578fa79af615c277dc6d6405609a099f5a317c3d17d76892133bb06"
+			}
+		}
+	},
+	"4.6.2": {
+		"linux.x86_64": {
+			"program": "Godot_v4.6.2-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "30e6b6d141f0cd5bebd629ad1d0ef1324e60091bb20662d026b402ba58c59937",
+			"templates": {
+				"linux_debug.x86_64": "9883b76f47fe77ea80edcba40c86dcc93e78b2261e55c39193e860efd1847324",
+				"linux_release.x86_64": "bb4d6dad39cbcfba1e1e033d29cdbec2fb679619b7d6eceb9687935f8b7839b3"
+			}
+		}
+	},
+	"4.6.3": {
+		"windows": {
+			"program": "Godot_v4.6.3-stable_win64.exe",
+			"editor": "win64.exe.zip",
+			"editor_sha256": "e39986a178d585ce7ac198fb8de6ea436366dc0cc00e594810c2e3e104c04b90",
+			"templates": {
+				"windows_debug_x86_64.exe": "1207fd8d65c15c0cea7cfbaa6f082772430444a3f6d8e3d589b964e1d21a7379",
+				"windows_release_x86_64.exe": "91724f15024a3a545e28ccd83134403d31ce2323a38e51c95e4dfa282f732ab6"
+			}
+		},
+		"linux.x86_64": {
+			"program": "Godot_v4.6.3-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "d0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3",
+			"templates": {
+				"linux_debug.x86_64": "729766fae804184c58ab5e9819ac42f81c6d5337588c3cd7ff66bb52c57cf986",
+				"linux_release.x86_64": "2c78919325d7f29fa7607287c7c1eeac367ea4c94e7b8b6f5f4c6b20492f73d0"
+			}
+		},
+		"linux.arm64": {
+			"program": "Godot_v4.6.3-stable_linux.arm64",
+			"editor": "linux.arm64.zip",
+			"editor_sha256": "90c70382eee1542904bf507b9bdc6e62a230ac73fd214bf3887a9e0a4d85aeed",
+			"templates": {
+				"linux_debug.arm64": "00de4bc660c2ee57d8acb62c49bd5c04525fde1c2870343903a6b1bce2d18efb",
+				"linux_release.arm64": "870f467cf6ca270036a23cf2c00a791a45bc3792f7fc8e8db9a26857c8ceb56e"
+			}
+		},
+		"macos": {
+			"program": "Godot.app/Contents/MacOS/Godot",
+			"editor": "macos.universal.zip",
+			"editor_sha256": "30630f3e9b11e10b35c1f90ba8814185dcec43fae1a48345159be7552c64bfe8",
+			"templates": {
+				"macos.zip": "700a5759952b2260b7d894dc9bc4908d99ce9abe2964a76c6d2bddd4af4738b2"
+			}
+		}
+	},
+	"4.7": {
+		"linux.x86_64": {
+			"program": "Godot_v4.7-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "0b1a6c54c2c619c12e169fe9241edda4b81080b519451cec2984bf0d2c6cb73c",
+			"templates": {
+				"linux_debug.x86_64": "edaf3670eefe230dc711319e7bd4d08e546652a1c93922910d07baaf2d775fa0",
+				"linux_release.x86_64": "3154bb4465f616e24b811dd576e9230022872cd80f8d5ab854efed2716b926d4"
+			}
+		}
+	},
+	"4.7.1": {
+		"linux.x86_64": {
+			"program": "Godot_v4.7.1-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "c7ff14fd28472c8d4f193043de30278dcf7e5241a1dcf7566b02e27addaa33ba",
+			"templates": {
+				"linux_debug.x86_64": "0b20d290d99ab6e73b1b5888bea582859fde5be8116160f0eb192cc1b2611808",
+				"linux_release.x86_64": "2cb27aee3f7fdf763d0ae16972f6975606959a071f4cd33f6ef1429eb8385049"
+			}
+		}
+	},
+	"4.7.2": {
+		"windows": {
+			"program": "Godot_v4.7.2-stable_win64.exe",
+			"editor": "win64.exe.zip",
+			"editor_sha256": "731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953",
+			"templates": {
+				"windows_debug_x86_64.exe": "51498b72b3a237f882ebd7d1787f06a4bc1eaf0572daab93837adcfd3cfdc107",
+				"windows_release_x86_64.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
+			}
+		},
+		"linux.x86_64": {
+			"program": "Godot_v4.7.2-stable_linux.x86_64",
+			"editor": "linux.x86_64.zip",
+			"editor_sha256": "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4",
+			"templates": {
+				"linux_debug.x86_64": "1a291d3d15e4180b60b0af96cf6458f11fe143636d76575ddf1e23d1a3f24f2e",
+				"linux_release.x86_64": "d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63"
+			}
+		},
+		"linux.arm64": {
+			"program": "Godot_v4.7.2-stable_linux.arm64",
+			"editor": "linux.arm64.zip",
+			"editor_sha256": "5dd0d86405cf7e8adf79fb6377b38ba682a2846cb378ffe5364f38c01ad29b9d",
+			"templates": {
+				"linux_debug.arm64": "90012db01738360cd8e84f8561fc4ec59d23c3a9247d9223d4f6412238d462be",
+				"linux_release.arm64": "f252aaad156ca8afd614ab463445c61b9d5b4daa85e058d77586c3284d300f00"
+			}
+		},
+		"macos": {
+			"program": "Godot.app/Contents/MacOS/Godot",
+			"editor": "macos.universal.zip",
+			"editor_sha256": "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e",
+			"templates": {
+				"macos.zip": "88df5e2e6fee99088699be66e6d42e4da4fb0c5619d054297d755a49558a4792"
 			}
 		}
 	},

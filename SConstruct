@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import json
 import sys
 from pathlib import Path
 
@@ -6,16 +7,22 @@ from SCons.Errors import UserError
 
 sys.path.insert(0, str(Path(".").resolve()))
 from sources import BREAKPAD
+from tools.trim_api import generate_trimmed_api
 
 if not Path("godot-cpp/SConstruct").exists():
     raise UserError("godot-cpp is missing. Run: git submodule update --init")
 
 version = Path("VERSION").read_text().strip()
 
-# One library serves the editor, debug exports and release exports.
+# One library serves the editor, debug exports and release exports. It is built for Godot 4.1, and
+# every later version of Godot 4 loads it.
+Path("gen").mkdir(exist_ok=True)
+api = json.dumps(generate_trimmed_api("godot-cpp/gdextension/extension_api.json", "build_profile.json"))
+api_file = Path("gen/extension_api.json")
+if not api_file.exists() or api_file.read_text() != api:
+    api_file.write_text(api)
 ARGUMENTS.setdefault("target", "template_release")
-ARGUMENTS.setdefault("api_version", "4.3")
-ARGUMENTS.setdefault("build_profile", str(Path("build_profile.json").resolve()))
+ARGUMENTS.setdefault("custom_api_file", str(api_file.resolve()))
 ARGUMENTS.setdefault("debug_symbols", "yes")
 if sys.platform == "darwin":
     ARGUMENTS.setdefault("macos_deployment_target", "11.0")
@@ -52,6 +59,13 @@ def write_version(target, source, env):
 
 env.Command("gen/version.h", "VERSION", write_version)
 
+def write_docs(target, source, env):
+    # Each file ends with a zero, and so does the list.
+    text = "".join(Path(str(file)).read_text(encoding="utf-8") + "\0" for file in source).encode()
+    Path(str(target[0])).write_text("static const char DOCS[] = {" + ",".join(str(byte if byte < 128 else byte - 256) for byte in text) + ",0};\n")
+
+env.Command("gen/docs.h", sorted(Glob("doc_classes/*.xml"), key=str), write_docs)
+
 breakpad = env.Clone()
 breakpad.Append(CPPDEFINES=["UNICODE", "_UNICODE", "_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING"] if platform == "windows" else [])
 if env.get("is_msvc"):
@@ -63,7 +77,6 @@ objects = [env.SharedObject("build/src/" + f.stem + env["suffix"], str(f)) for f
 for name in BREAKPAD[platform]:
     path = Path(name)
     objects.append(breakpad.SharedObject("build/breakpad/" + str(path.with_suffix("")) + env["suffix"], "thirdparty/breakpad/src/" + name))
-objects.append(env.GodotCPPDocData("gen/doc_data.gen.cpp", source=sorted(Glob("doc_classes/*.xml"), key=str)))
 
 folder = "addons/blazium_games_native/bin/" + platform
 name = "blazium_games_native" + ("" if platform == "macos" else "." + env["arch"])

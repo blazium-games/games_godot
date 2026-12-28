@@ -11,10 +11,110 @@
 		<link title="Blazium Games SDK">https://github.com/blazium-games/games_sdk</link>
 	</tutorials>
 	<methods>
+		<method name="ack_bug_notices">
+			<return type="Dictionary" />
+			<param index="0" name="uids" type="Array" />
+			<description>
+				Marks these notices as read.
+			</description>
+		</method>
+		<method name="ack_patch_notices">
+			<return type="Dictionary" />
+			<param index="0" name="uids" type="Array" />
+			<description>
+				Marks these notices as read.
+			</description>
+		</method>
+		<method name="ad_event">
+			<return type="Dictionary" />
+			<param index="0" name="action" type="String" />
+			<param index="1" name="ad_type" type="String" />
+			<param index="2" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues what happened with an ad.
+			</description>
+		</method>
 		<method name="cancel_login">
 			<return type="Dictionary" />
 			<description>
 				Ends a sign-in that [method start_login] started.
+			</description>
+		</method>
+		<method name="clear_saved_bug_reports">
+			<return type="Dictionary" />
+			<description>
+				Deletes the reports that wait.
+			</description>
+		</method>
+		<method name="create_lobby">
+			<return type="Dictionary" />
+			<param index="0" name="lobby_type" type="String" />
+			<description>
+				Creates a lobby of this type, such as [code]public[/code].
+			</description>
+		</method>
+		<method name="currency_earned">
+			<return type="Dictionary" />
+			<param index="0" name="currency" type="String" />
+			<param index="1" name="amount" type="float" />
+			<param index="2" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues currency that the player got.
+			</description>
+		</method>
+		<method name="currency_spent">
+			<return type="Dictionary" />
+			<param index="0" name="currency" type="String" />
+			<param index="1" name="amount" type="float" />
+			<param index="2" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues currency that the player spent.
+			</description>
+		</method>
+		<method name="delete_my_data">
+			<return type="Dictionary" />
+			<description>
+				Asks the service to delete the analytics data of this installation.
+			</description>
+		</method>
+		<method name="end_session">
+			<return type="Dictionary" />
+			<description>
+				Ends the play session.
+			</description>
+		</method>
+		<method name="error_event">
+			<return type="Dictionary" />
+			<param index="0" name="severity" type="String" />
+			<param index="1" name="message" type="String" />
+			<param index="2" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues an error.
+			</description>
+		</method>
+		<method name="export_session" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the session, to keep it in a safe store of the system. Treat it like a password.
+			</description>
+		</method>
+		<method name="fetch_ice">
+			<return type="Dictionary" />
+			<param index="0" name="session_id" type="String" />
+			<description>
+				Returns the STUN and TURN servers for a WebRTC connection between players.
+			</description>
+		</method>
+		<method name="fetch_remote_config">
+			<return type="Dictionary" />
+			<description>
+				Asks for the settings of the game in the background. After the first call it asks again every five minutes.
+			</description>
+		</method>
+		<method name="flush_events">
+			<return type="Dictionary" />
+			<description>
+				Sends the queued events now.
 			</description>
 		</method>
 		<method name="forget_tokens">
@@ -29,6 +129,12 @@
 				Returns the address of the player's picture.
 			</description>
 		</method>
+		<method name="get_bug_notices">
+			<return type="Dictionary" />
+			<description>
+				Returns what happened to the bugs that the player reported.
+			</description>
+		</method>
 		<method name="get_display_name" qualifiers="const">
 			<return type="String" />
 			<description>
@@ -39,6 +145,19 @@
 			<return type="String" />
 			<description>
 				Returns the game UID that the launcher started.
+			</description>
+		</method>
+		<method name="get_lobby_seat">
+			<return type="Dictionary" />
+			<description>
+				Returns the seat of the player in the lobby.
+			</description>
+		</method>
+		<method name="get_lobby_status">
+			<return type="Dictionary" />
+			<param index="0" name="lobby_id" type="String" />
+			<description>
+				Returns what the service knows about a lobby.
 			</description>
 		</method>
 		<method name="get_login_state">
@@ -67,10 +186,34 @@
 				Returns the player's achievements and stats.
 			</description>
 		</method>
+		<method name="get_remote_config">
+			<return type="Dictionary" />
+			<description>
+				Returns the settings that are known now, in [code]values[/code]. [code]revision[/code] goes up when something changed.
+			</description>
+		</method>
+		<method name="get_saved_bug_reports">
+			<return type="Dictionary" />
+			<description>
+				Returns how many reports wait.
+			</description>
+		</method>
 		<method name="get_server_id" qualifiers="const">
 			<return type="String" />
 			<description>
 				Returns the ID of this dedicated server.
+			</description>
+		</method>
+		<method name="get_steam_expires" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns when the Steam sign-in ends.
+			</description>
+		</method>
+		<method name="get_steam_id" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the Steam ID after [method sign_in_with_steam_ticket].
 			</description>
 		</method>
 		<method name="get_user_uid" qualifiers="const">
@@ -117,10 +260,101 @@
 				Returns [code]true[/code] between a successful [method init] or [method init_server] and [method shutdown].
 			</description>
 		</method>
+		<method name="item_acquired">
+			<return type="Dictionary" />
+			<param index="0" name="item_id" type="String" />
+			<param index="1" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues an item that the player got.
+			</description>
+		</method>
+		<method name="item_used">
+			<return type="Dictionary" />
+			<param index="0" name="item_id" type="String" />
+			<param index="1" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues an item that the player used.
+			</description>
+		</method>
+		<method name="join_lobby">
+			<return type="Dictionary" />
+			<param index="0" name="lobby_id" type="String" />
+			<description>
+				Joins a lobby.
+			</description>
+		</method>
+		<method name="leave_lobby">
+			<return type="Dictionary" />
+			<description>
+				Leaves the lobby.
+			</description>
+		</method>
+		<method name="level_complete">
+			<return type="Dictionary" />
+			<param index="0" name="level" type="String" />
+			<param index="1" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues the end of a level that the player won.
+			</description>
+		</method>
+		<method name="level_fail">
+			<return type="Dictionary" />
+			<param index="0" name="level" type="String" />
+			<param index="1" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues the end of a level that the player lost.
+			</description>
+		</method>
+		<method name="level_start">
+			<return type="Dictionary" />
+			<param index="0" name="level" type="String" />
+			<param index="1" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues the start of a level.
+			</description>
+		</method>
 		<method name="logout">
 			<return type="Dictionary" />
 			<description>
 				Signs the player out in the standalone mode.
+			</description>
+		</method>
+		<method name="purchase">
+			<return type="Dictionary" />
+			<param index="0" name="currency" type="String" />
+			<param index="1" name="amount_cents" type="int" />
+			<param index="2" name="item_id" type="String" />
+			<param index="3" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues a purchase with real money.
+			</description>
+		</method>
+		<method name="record_event">
+			<return type="Dictionary" />
+			<param index="0" name="event_name" type="String" />
+			<description>
+				Records an event that is registered for the game.
+			</description>
+		</method>
+		<method name="record_standard_events">
+			<return type="Dictionary" />
+			<param index="0" name="build_id" type="String" />
+			<param index="1" name="device_uid" type="String" default="&quot;&quot;" />
+			<description>
+				Records the start of the game.
+			</description>
+		</method>
+		<method name="report_bug">
+			<return type="Dictionary" />
+			<param index="0" name="message" type="String" />
+			<param index="1" name="client_version" type="String" default="&quot;&quot;" />
+			<param index="2" name="os_name" type="String" default="&quot;&quot;" />
+			<param index="3" name="arch" type="String" default="&quot;&quot;" />
+			<param index="4" name="log_text" type="String" default="&quot;&quot;" />
+			<param index="5" name="build_id" type="String" default="&quot;&quot;" />
+			<param index="6" name="screenshot_path" type="String" default="&quot;&quot;" />
+			<description>
+				Sends a bug report. The picture must be in the user folder of the game or in the temporary folder.
 			</description>
 		</method>
 		<method name="request_token">
@@ -128,6 +362,40 @@
 			<param index="0" name="audience" type="String" />
 			<description>
 				Asks for a short-lived token for [code]&quot;sapi&quot;[/code], [code]&quot;lobby&quot;[/code], [code]&quot;events&quot;[/code] or [code]&quot;server&quot;[/code]. Treat it as a secret.
+			</description>
+		</method>
+		<method name="reset_install_id">
+			<return type="Dictionary" />
+			<description>
+				Gives the installation a new random ID.
+			</description>
+		</method>
+		<method name="restore_session">
+			<return type="Dictionary" />
+			<param index="0" name="token" type="String" />
+			<description>
+				Signs the player in with a session of [method export_session]. It waits for the answer of the service.
+			</description>
+		</method>
+		<method name="save_bug_report">
+			<return type="Dictionary" />
+			<param index="0" name="message" type="String" />
+			<param index="1" name="client_version" type="String" default="&quot;&quot;" />
+			<param index="2" name="os_name" type="String" default="&quot;&quot;" />
+			<param index="3" name="arch" type="String" default="&quot;&quot;" />
+			<param index="4" name="log_text" type="String" default="&quot;&quot;" />
+			<param index="5" name="build_id" type="String" default="&quot;&quot;" />
+			<param index="6" name="screenshot_path" type="String" default="&quot;&quot;" />
+			<description>
+				Keeps a report that [method report_bug] could not send. Only for a game that runs without the launcher.
+			</description>
+		</method>
+		<method name="screen">
+			<return type="Dictionary" />
+			<param index="0" name="screen_name" type="String" />
+			<param index="1" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues that the player opened a screen.
 			</description>
 		</method>
 		<method name="server_get_progress">
@@ -150,6 +418,15 @@
 				Signs the dedicated server in.
 			</description>
 		</method>
+		<method name="server_record_event">
+			<return type="Dictionary" />
+			<param index="0" name="server_key" type="String" />
+			<param index="1" name="user_uid" type="String" />
+			<param index="2" name="event_name" type="String" />
+			<description>
+				Records an event for a player.
+			</description>
+		</method>
 		<method name="server_set_stat">
 			<return type="Dictionary" />
 			<param index="0" name="server_key" type="String" />
@@ -169,6 +446,16 @@
 				Unlocks an achievement of a player from the server.
 			</description>
 		</method>
+		<method name="server_verify_ownership">
+			<return type="Dictionary" />
+			<param index="0" name="server_key" type="String" />
+			<param index="1" name="ownership" type="Dictionary" />
+			<param index="2" name="user_uid" type="String" />
+			<param index="3" name="game_uid" type="String" />
+			<description>
+				Checks on your server what [method get_ownership] answered in the player's game. Read [code]owned[/code], [code]owns_edition[/code] and [code]listing_owned[/code] only from this answer: a player can change the other one. Never put the server key into the game.
+			</description>
+		</method>
 		<method name="server_verify_player">
 			<return type="Dictionary" />
 			<param index="0" name="server_key" type="String" />
@@ -177,11 +464,57 @@
 				Checks who a player is, from the [code]&quot;server&quot;[/code] token that the player's game sent. This waits for the answer.
 			</description>
 		</method>
+		<method name="set_consent">
+			<return type="Dictionary" />
+			<param index="0" name="choices" type="Dictionary" />
+			<description>
+				Sets what the player agreed to: [code]crashes[/code], [code]errors[/code], [code]performance[/code] and [code]usage[/code]. It is for the events of this class only. [BlaziumCrash] has its own.
+			</description>
+		</method>
+		<method name="set_consent_for_text">
+			<return type="Dictionary" />
+			<param index="0" name="choices" type="Dictionary" />
+			<param index="1" name="text" type="int" />
+			<description>
+				Like [method set_consent], for a window that shows words approved by Blazium. [code]text[/code] is their number.
+			</description>
+		</method>
+		<method name="set_global_fields">
+			<return type="Dictionary" />
+			<param index="0" name="fields" type="Dictionary" />
+			<description>
+				Sets fields that each event gets.
+			</description>
+		</method>
+		<method name="set_item_stats">
+			<return type="Dictionary" />
+			<param index="0" name="item_id" type="String" />
+			<param index="1" name="stats" type="Dictionary" />
+			<param index="2" name="request_id" type="String" />
+			<description>
+				Changes the stats of an item.
+			</description>
+		</method>
+		<method name="set_player_group">
+			<return type="Dictionary" />
+			<param index="0" name="group" type="String" />
+			<param index="1" name="value" type="String" />
+			<description>
+				Puts the player into a group.
+			</description>
+		</method>
 		<method name="set_presence">
 			<return type="Dictionary" />
 			<param index="0" name="status" type="String" />
 			<description>
 				Sets what friends see about the player.
+			</description>
+		</method>
+		<method name="set_scene">
+			<return type="Dictionary" />
+			<param index="0" name="scene_name" type="String" />
+			<description>
+				Tells an agreed play session where the player is. An empty text clears it.
 			</description>
 		</method>
 		<method name="set_stat">
@@ -198,10 +531,52 @@
 				Disconnects. This also happens when the game ends.
 			</description>
 		</method>
+		<method name="sign_in_with_steam_ticket">
+			<return type="Dictionary" />
+			<param index="0" name="ticket" type="String" />
+			<description>
+				Signs the player in with a Steam session ticket.
+			</description>
+		</method>
+		<method name="socket_item">
+			<return type="Dictionary" />
+			<param index="0" name="parent_id" type="String" />
+			<param index="1" name="child_id" type="String" />
+			<param index="2" name="index" type="int" />
+			<param index="3" name="request_id" type="String" />
+			<description>
+				Puts an item into a socket of another one.
+			</description>
+		</method>
 		<method name="start_login">
 			<return type="Dictionary" />
 			<description>
 				Starts a sign-in in the standalone mode. See [method get_login_state].
+			</description>
+		</method>
+		<method name="start_session">
+			<return type="Dictionary" />
+			<description>
+				Starts a play session.
+			</description>
+		</method>
+		<method name="track_event">
+			<return type="Dictionary" />
+			<param index="0" name="event_name" type="String" />
+			<param index="1" name="fields" type="Dictionary" default="{}" />
+			<description>
+				Queues an analytics event. The events of this class have their own queue: use either them or the ones of the BlaziumGames script, or each event counts twice.
+			</description>
+		</method>
+		<method name="transfer_item">
+			<return type="Dictionary" />
+			<param index="0" name="item_ids" type="Array" />
+			<param index="1" name="itemdef_id" type="int" />
+			<param index="2" name="count" type="int" />
+			<param index="3" name="direction" type="String" />
+			<param index="4" name="request_id" type="String" />
+			<description>
+				Moves items between the game and the inventory of the player. Use a new [code]request_id[/code] for each transfer, and the same one to try again.
 			</description>
 		</method>
 		<method name="unlock_achievement">
@@ -209,6 +584,22 @@
 			<param index="0" name="slug" type="String" />
 			<description>
 				Unlocks one of the player's achievements.
+			</description>
+		</method>
+		<method name="unsocket_item">
+			<return type="Dictionary" />
+			<param index="0" name="child_id" type="String" />
+			<param index="1" name="request_id" type="String" />
+			<description>
+				Takes an item out of its socket.
+			</description>
+		</method>
+		<method name="use_item">
+			<return type="Dictionary" />
+			<param index="0" name="item_id" type="String" />
+			<param index="1" name="request_id" type="String" />
+			<description>
+				Uses up an item.
 			</description>
 		</method>
 	</methods>

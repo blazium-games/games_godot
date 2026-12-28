@@ -201,6 +201,9 @@ bool MinidumpFileWriter::CopyStringToMDString(const char* str,
     result = mdstring->CopyIndexAfterObject(out_idx, out, out_size);
     out_idx += out_count;
   }
+  // A letter outside of ASCII has more bytes than UTF-16 characters.
+  mdstring->get()->length =
+      static_cast<uint32_t>(out_idx * sizeof(uint16_t));
   return result;
 }
 
@@ -231,7 +234,8 @@ bool MinidumpFileWriter::WriteStringCore(const CharType* str,
   // NULL terminate
   if (result) {
     uint16_t ch = 0;
-    result = mdstring.CopyIndexAfterObject(mdstring_length, &ch, sizeof(ch));
+    result = mdstring.CopyIndexAfterObject(
+        mdstring.get()->length / sizeof(uint16_t), &ch, sizeof(ch));
 
     if (result)
       *location = mdstring.location();
