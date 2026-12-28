@@ -66,9 +66,7 @@ class Service(BaseHTTPRequestHandler):
         with self.lock:
             self.reports[build] = {**report, "user_agent": self.headers["User-Agent"]}
         address = f"http://127.0.0.1:{OPTIONS.port}/files/{build}/"
-        uploads = {"dump": {"url": address + "dump"}}
-        if report["has_log"]:
-            uploads["log"] = {"url": address + "log"}
+        uploads = {name: {"url": address + name} for name in ("dump", "log") if report["has_" + name]}
         self.answer(200, {"ok": True, "support_code": "ABC-123", "uploads": uploads})
 
     def do_PUT(self):
@@ -123,6 +121,8 @@ def check_report(build, kind="crash", in_library=True):
     assert report["user_agent"].startswith("BlaziumGamesGodot/"), report["user_agent"]
     assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", report["crashed_at"]), report["crashed_at"]
     assert details["context"]["cpu"] and details["context"]["log_filename"].endswith(".log"), details
+    # The privacy policy names neither for crash reports.
+    assert not {"locale", "window_size", "focused"} & set(details["context"]), details
     log = Service.files[build, "log"].decode()
     assert "Written by" in log and "someone@example.com" not in log, log
     dump = Minidump(Service.files[build, "dump"])
@@ -177,6 +177,15 @@ def test_no_answer(game):
     game.run("build=silent", f"crash={MAIN}", crash=True)
     assert not (game.user / "crashes").exists(), "a report was saved without a yes"
     equal(game.run()["status"], NO_CONSENT, "status")
+
+
+def test_no_files(game):
+    game.run("no_files=1", "build=no_files", "consent=yes", f"crash={MAIN}", crash=True)
+    equal(len(game.run("no_files=1", "build=no_files", "until_sent=1")["sent"]), 1, "sent")
+    report = Service.reports["no_files"]
+    equal((report["has_dump"], report["has_log"]), (False, False), "the files of the report")
+    assert not [name for name in Service.files if name[0] == "no_files"], "a file was sent"
+    equal(list((game.user / "crashes").iterdir()), [], "the folder after sending")
 
 
 def test_player_says_no(game):

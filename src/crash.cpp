@@ -68,6 +68,7 @@ void BlaziumCrash::register_settings() {
 		{ "blazium/game/build_id", String(), PROPERTY_HINT_NONE, "", true },
 		{ "blazium/crash/enabled", true, PROPERTY_HINT_NONE, "", true },
 		{ "blazium/crash/send", int(SEND_AT_NEXT_START), PROPERTY_HINT_ENUM, "At the Next Start,With the Crash Window,Only When the Game Asks", true },
+		{ "blazium/crash/include_dump", true, PROPERTY_HINT_NONE, "", true },
 		{ "blazium/crash/include_log", true, PROPERTY_HINT_NONE, "", true },
 		{ "blazium/crash/log_kb", 64, PROPERTY_HINT_RANGE, "1,1024,1,suffix:KiB", false },
 		{ "blazium/crash/include_system_info", true, PROPERTY_HINT_NONE, "", true },
@@ -291,7 +292,6 @@ void BlaziumCrash::_start_capture() {
 		context["log_filename"] = log.get_file();
 	}
 	if (bool(_setting("blazium/crash/include_system_info"))) {
-		context["locale"] = OS::get_singleton()->get_locale();
 		const String cpu = OS::get_singleton()->get_processor_name();
 		// Godot knows no name on many ARM computers with Linux.
 		context["cpu"] = cpu.is_empty() ? Engine::get_singleton()->get_architecture_name() : cpu;
@@ -467,12 +467,6 @@ void BlaziumCrash::_sample_context(uint64_t p_now) {
 			context["gpu"] = RenderingServer::get_singleton()->get_video_adapter_name();
 			context["driver"] = OS::get_singleton()->get_video_adapter_driver_info();
 			system_sampled = true;
-		}
-		DisplayServer *display = DisplayServer::get_singleton();
-		if (display->get_name() != "headless" && display->get_window_list().size() > 0) {
-			const Vector2i size = display->window_get_size();
-			context["window_size"] = vformat("%dx%d", size.x, size.y);
-			context["focused"] = display->window_is_focused();
 		}
 	}
 	if (capture_context) {
@@ -662,7 +656,8 @@ void BlaziumCrash::_look_for_reports() {
 
 String BlaziumCrash::_crash_window_path() const {
 	String path = String(_setting("blazium/crash/crash_window")).strip_edges();
-	if (path.is_empty()) {
+	// The window always sends the dump.
+	if (path.is_empty() || !bool(_setting("blazium/crash/include_dump"))) {
 		return String();
 	}
 	if (!path.is_absolute_path()) {
@@ -794,9 +789,12 @@ Error BlaziumCrash::_prepare_job(const String &p_id) {
 	task.app_id = game_uid;
 	task.build_id = report_build.is_empty() ? build_id : report_build;
 	task.user_agent = "BlaziumGamesGodot/" BLAZIUM_GAMES_GODOT_VERSION;
-	task.dump = FileAccess::get_file_as_bytes(base + String(".dmp"));
-	if (task.dump.is_empty()) {
-		return ERR_FILE_CANT_READ;
+	const bool include_dump = _setting("blazium/crash/include_dump");
+	if (include_dump) {
+		task.dump = FileAccess::get_file_as_bytes(base + String(".dmp"));
+		if (task.dump.is_empty()) {
+			return ERR_FILE_CANT_READ;
+		}
 	}
 	if (bool(_setting("blazium/crash/include_log"))) {
 		task.log = CleanText::log(ReportFiles::read_tail(base + String(".log"), CLAMP(int(_setting("blazium/crash/log_kb")), 1, 1024) * 1024));
@@ -823,7 +821,7 @@ Error BlaziumCrash::_prepare_job(const String &p_id) {
 	report["build_id"] = task.build_id;
 	report["report_format"] = 1;
 	report["reads_upload_refusals"] = true;
-	report["has_dump"] = true;
+	report["has_dump"] = include_dump;
 	report["has_log"] = !task.log.is_empty();
 	report["sent_at"] = Time::get_singleton()->get_datetime_string_from_system(true) + String("Z");
 	task.report = JSON::stringify(report).to_utf8_buffer();

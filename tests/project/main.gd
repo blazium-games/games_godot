@@ -27,6 +27,9 @@ func _ready() -> void:
 				analytics.set_consent({"crashes": true, "errors": false, "performance": false, "usage": false})
 			"ids":
 				BlaziumCrash.set_player_ids("a0123456789abcdef0123456789abcde", "b0123456789abcdef0123456789abcde")
+			"no_files":
+				ProjectSettings.set_setting("blazium/crash/include_dump", false)
+				ProjectSettings.set_setting("blazium/crash/include_log", false)
 			"details":
 				BlaziumCrash.add_breadcrumb("Wrote to other@example.com")
 				BlaziumCrash.set_tag("level", "3")
