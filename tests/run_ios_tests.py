@@ -2,7 +2,7 @@
 
     python tests/run_ios_tests.py --godot 4.8
 
-It needs a Mac with Xcode.
+It needs a Mac with an Intel processor and Xcode, because Godot's library for the simulator has only that version.
 """
 
 import argparse
@@ -59,7 +59,7 @@ def build(godot, folder):
         print("Godot did not make the archive:", str(problem)[-1500:])
     configuration = "Debug" if tests.OPTIONS.debug else "Release"
     call("xcodebuild", "-project", str(folder / "game/game.xcodeproj"), "-scheme", "game", "-configuration", configuration,
-         "-sdk", "iphonesimulator", "-derivedDataPath", str(folder / "derived"), "ARCHS=" + tests.OPTIONS.arch, "ONLY_ACTIVE_ARCH=NO",
+         "-sdk", "iphonesimulator", "-derivedDataPath", str(folder / "derived"), "ARCHS=x86_64", "ONLY_ACTIVE_ARCH=NO",
          "CODE_SIGNING_ALLOWED=NO", "EXCLUDED_ARCHS=", "build")
     return next((folder / "derived/Build/Products" / f"{configuration}-iphonesimulator").glob("*.app"))
 
@@ -69,7 +69,6 @@ def main():
     parser.add_argument("--godot", default="4.8")
     parser.add_argument("--debug", action="store_true", help="Use the debug template.")
     parser.add_argument("--port", type=int, default=18473)
-    parser.add_argument("--arch", default="arm64", choices=("arm64", "x86_64"))
     parser.add_argument("only", nargs="*")
     tests.OPTIONS = options = parser.parse_args()
     tests.IOS = True

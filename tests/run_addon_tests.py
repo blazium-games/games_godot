@@ -23,9 +23,5 @@ version = re.search(r'version="(.+)"', (options.addon / "addons/blazium_games/pl
 assert f"/v{version}/" in (ROOT / "tools/downloads.json").read_text(encoding="utf-8"), f"the ZIP has another version than {version}"
 for patch in ("tools/addon_older_godot.patch", "tests/addon_tests.patch"):
     subprocess.run(["git", "-c", "core.autocrlf=false", "apply", str(ROOT / patch)], cwd=options.addon, check=True)
-names = options.only or sorted(path.stem for path in (options.addon / "tests").glob("*_test.gd"))
-if options.godot.startswith(("4.1", "4.2", "4.3")):
-    # It loads mods into a project that is not exported. These versions then no longer see its loose files.
-    names = [name for name in names if name != "mods_test"]
 godot = fetch(options.godot, ROOT / "build/godot")
-sys.exit(subprocess.run([sys.executable, "tests/run_engine_tests.py", str(godot), *names], cwd=options.addon).returncode)
+sys.exit(subprocess.run([sys.executable, "tests/run_engine_tests.py", str(godot), *options.only], cwd=options.addon).returncode)

@@ -1,18 +1,70 @@
+diff --git a/addons/blazium_games/blazium_analytics.gd b/addons/blazium_games/blazium_analytics.gd
+index 67d5161..699a557 100644
+--- a/addons/blazium_games/blazium_analytics.gd
++++ b/addons/blazium_games/blazium_analytics.gd
+@@ -1,6 +1,6 @@
+ extends RefCounted
+ ## Consent, local device statistics, build manifest detection, and typed event builders
+-## shared by BlaziumGames analytics calls. Works on stock Godot 4.3+ and Blazium Engine.
++## shared by BlaziumGames analytics calls. Works on stock Godot 4.1+ and Blazium Engine.
+ 
+ const Queue := preload("res://addons/blazium_games/standard_event_queue.gd")
+ 
+diff --git a/addons/blazium_games/blazium_bug_form.gd b/addons/blazium_games/blazium_bug_form.gd
+index 65a2137..b0a1185 100644
 --- a/addons/blazium_games/blazium_bug_form.gd
 +++ b/addons/blazium_games/blazium_bug_form.gd
-@@ -222,7 +222,8 @@
+@@ -179,13 +179,11 @@ func _build(picture: Image) -> void:
+ 		preview.custom_minimum_size = Vector2(0, 140)
+ 		preview.modulate.a = 0.25
+ 		column.add_child(preview)
+-		_picture = _check(picture_text, false)
++		_picture = _check(column, picture_text, false)
+ 		_picture.toggled.connect(func(on: bool) -> void: preview.modulate.a = 1.0 if on else 0.25)
+-		column.add_child(_picture)
+ 	else:
+ 		_picture = null
+-	_details = _check(details_note_text if _extra != "" else details_text, false)
+-	column.add_child(_details)
++	_details = _check(column, details_note_text if _extra != "" else details_text, false)
+ 	_status = _label("")
+ 	outer.add_child(_status)
+ 	var row := HBoxContainer.new()
+@@ -218,12 +216,26 @@ func _button(text: String, action: Callable) -> Button:
+ 	button.pressed.connect(action)
+ 	return button
+ 
+-func _check(text: String, on: bool) -> CheckBox:
++func _check(column: Control, text: String, on: bool) -> CheckBox:
  	var box := CheckBox.new()
- 	box.text = text
+-	box.text = text
  	box.button_pressed = on
 -	box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-+	if "autowrap_mode" in box:  # From Godot 4.3 on.
-+		box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  	box.custom_minimum_size = Vector2(0, 44)
++	if "autowrap_mode" in box:  # From Godot 4.3 on.
++		box.text = text
++		box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
++		column.add_child(box)
++		return box
++	# A long text that cannot wrap would push the form off a small screen.
++	var row := HBoxContainer.new()
++	var words := _label(text)
++	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
++	words.mouse_filter = Control.MOUSE_FILTER_PASS
++	words.gui_input.connect(func(event: InputEvent) -> void:
++		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
++			box.button_pressed = not box.button_pressed)
++	row.add_child(box)
++	row.add_child(words)
++	column.add_child(row)
  	return box
  
+ ## Tab and the gamepad must be able to leave the text field.
+diff --git a/addons/blazium_games/blazium_consent_form.gd b/addons/blazium_games/blazium_consent_form.gd
+index c432de1..4932317 100644
 --- a/addons/blazium_games/blazium_consent_form.gd
 +++ b/addons/blazium_games/blazium_consent_form.gd
-@@ -149,7 +149,8 @@
+@@ -149,7 +149,8 @@ func _build() -> void:
  	for cat in TEXTS:
  		var toggle := CheckButton.new()
  		toggle.text = TEXTS[cat][0]
@@ -22,9 +74,24 @@
  		toggle.custom_minimum_size = Vector2(0, 44)
  		toggle.button_pressed = bool(now.get(cat, false))
  		column.add_child(toggle)
+diff --git a/addons/blazium_games/blazium_errors.gd b/addons/blazium_games/blazium_errors.gd
+index 8615509..a92b398 100644
+--- a/addons/blazium_games/blazium_errors.gd
++++ b/addons/blazium_games/blazium_errors.gd
+@@ -22,7 +22,7 @@ const HEARTBEAT_SEC := 20.0
+ const RUN_GONE_SEC := 50
+ 
+ ## Godot 4.5 added Logger. The class is built at run time because a script that extends it does not
+-## load in 4.3 and 4.4.
++## load in 4.1 to 4.4.
+ const LOGGER_SOURCE := """extends Logger
+ var target: Callable
+ func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, backtraces: Array) -> void:
+diff --git a/addons/blazium_games/blazium_games.gd b/addons/blazium_games/blazium_games.gd
+index dc36373..aeb6b1a 100644
 --- a/addons/blazium_games/blazium_games.gd
 +++ b/addons/blazium_games/blazium_games.gd
-@@ -291,6 +291,10 @@
+@@ -291,6 +291,10 @@ func _bridge_data(res: Dictionary) -> Dictionary:
  	var data = res.get("data", {})
  	return data if typeof(data) == TYPE_DICTIONARY else {}
  
@@ -35,7 +102,16 @@
  ## Called when the page hosting the game switched the account in place (sign-in or sign-out in the
  ## browser) without this node signing anyone in. Ends what the previous account opened, exactly like a
  ## sign-in change: session_epoch moves on, scoped tokens are dropped, and lobby and ICE nodes forget their session.
-@@ -665,6 +669,8 @@
+@@ -463,7 +467,7 @@ func _on_message(message: Dictionary) -> void:
+ ## Remember the login between runs. Off by default. The login token is kept only in the operating
+ ## system's credential store: the Secret Service keyring (secret-tool) on Linux and BSD, the login
+ ## keychain on macOS, and DPAPI for the current user on Windows. Where no such store is reachable (web,
+-## Android, iOS, consoles, or a desktop without one) nothing is saved: keep the token in the platform's
++## Android, iOS, consoles, a desktop without one, or Godot 4.1 and 4.2) nothing is saved: keep the token in the platform's
+ ## secure storage yourself and call restore_session_from(token).
+ var persist_session := false
+ ## Refresh when this many seconds are left. The service accepts a refresh at any time while the login is live.
+@@ -665,6 +669,8 @@ func _bind_reply(http: HTTPRequest, on_reply: Callable, steam: bool = false) ->
  func _session_store() -> String:
  	if not _valid_uid(game_uid):
  		return ""
@@ -44,7 +120,7 @@
  	if OS.has_feature("linuxbsd"):
  		return "secret-tool" if _secret_tool() != "" else ""
  	if OS.get_name() == "macOS":
-@@ -712,7 +718,7 @@
+@@ -712,7 +718,7 @@ func _dpapi_entropy() -> String:
  
  ## Hands secret to a credential tool on its stdin, so it never appears in a command line.
  func _pipe_secret(path: String, args: PackedStringArray, secret: String) -> bool:
@@ -53,7 +129,7 @@
  	if proc.is_empty():
  		return false
  	var stdio: FileAccess = proc["stdio"]
-@@ -730,7 +736,7 @@
+@@ -730,7 +736,7 @@ func _pipe_secret(path: String, args: PackedStringArray, secret: String) -> bool
  	var stderr = proc.get("stderr", null)
  	if stderr is FileAccess:
  		stderr.close()
@@ -62,7 +138,7 @@
  
  func _save_session() -> void:
  	_forget_legacy_session_file()
-@@ -1323,10 +1329,10 @@
+@@ -1323,10 +1329,10 @@ func set_presence(status: String) -> void:
  	# The status and game belong to the login that asked; a reply after sign-in changes is dropped.
  	var token := jwt
  	var game := game_uid
@@ -75,7 +151,7 @@
  		http.queue_free()
  		return
  	http.request_completed.connect(_bind_reply(http, func(_result: int, code: int, _headers: PackedStringArray, raw: PackedByteArray) -> void:
-@@ -1908,7 +1914,7 @@
+@@ -1908,7 +1914,7 @@ func _request_config(explicit_build_id: String, token: String = "", asked: bool
  		headers.append("If-None-Match: " + etag)
  	_config_fetching = true
  	var target_game := game_uid
@@ -84,7 +160,7 @@
  	var http := HTTPRequest.new()
  	_config_http = http
  	http.timeout = 10.0
-@@ -1922,7 +1928,7 @@
+@@ -1922,7 +1928,7 @@ func _request_config(explicit_build_id: String, token: String = "", asked: bool
  		_config_fetching = false
  		if target_game != game_uid:
  			return
@@ -93,7 +169,7 @@
  			# The player said no while this answer was on its way, or somebody else signed in. It can hold
  			# values of a test or a group, and a request made in the meantime did not start.
  			refresh_config.call_deferred(explicit_build_id)
-@@ -1951,13 +1957,13 @@
+@@ -1951,13 +1957,13 @@ func _may_ask_for_group() -> bool:
  ## Asks as the signed-in player. Without a token the answer is the one for everybody.
  func _ask_for_group(explicit_build_id: String) -> void:
  	_config_fetching = true
@@ -109,7 +185,7 @@
  		refresh_config.call_deferred(explicit_build_id)
  		return
  	_request_config(explicit_build_id, token, true)
-@@ -2694,7 +2700,7 @@
+@@ -2694,7 +2700,7 @@ func _flush_signed_in_events() -> void:
  		var web_batch: Array = _slice_signed_in_batch()
  		if web_batch.is_empty():
  			return
@@ -118,7 +194,7 @@
  		var web_request := _signed_in_retry_request_id if _signed_in_retry_request_id != "" else LaunchQueue.new_id()
  		_signed_in_retry_request_id = ""
  		_signed_in_retry_count = 0
-@@ -2702,7 +2708,7 @@
+@@ -2702,7 +2708,7 @@ func _flush_signed_in_events() -> void:
  		_event_flushing = true
  		var web_res: Dictionary = await _bridge_call("player.events", {"events": web_batch, "request_id": web_request})
  		_event_flushing = false
@@ -127,7 +203,7 @@
  			return
  		if not bool(web_res.get("ok", false)):
  			var err = web_res.get("error", {})
-@@ -2723,14 +2729,14 @@
+@@ -2723,14 +2729,14 @@ func _flush_signed_in_events() -> void:
  	_event_queue = _event_queue.slice(batch.size())
  	# Taken before add_child, which can run game code (child_entered_tree) that signs someone else in.
  	var token := jwt
@@ -144,7 +220,7 @@
  		http.queue_free()
  		return
  	http.request_completed.connect(_bind_reply(http, func(result: int, code: int, _headers: PackedStringArray, raw: PackedByteArray) -> void:
-@@ -2738,7 +2744,7 @@
+@@ -2738,7 +2744,7 @@ func _flush_signed_in_events() -> void:
  		_note_http(code, token)
  		var parsed := _data(raw)
  		if result != HTTPRequest.RESULT_SUCCESS or code == 0 or code >= 500 or code == 429:
@@ -153,7 +229,7 @@
  				_event_queue = batch + _event_queue
  				_signed_in_retry_request_id = request_id
  				_signed_in_retry_count = batch.size()
-@@ -2752,7 +2758,7 @@
+@@ -2752,7 +2758,7 @@ func _flush_signed_in_events() -> void:
  	var err := http.request(_api() + "/private/player/progress", ["Authorization: Bearer " + token, "Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify({"game_id": game_uid, "kind": "events", "events": batch, "request_id": request_id}))
  	if err != OK:
  		_event_flushing = false
@@ -162,7 +238,7 @@
  			_event_queue = batch + _event_queue
  			_signed_in_retry_request_id = request_id
  			_signed_in_retry_count = batch.size()
-@@ -2847,11 +2853,11 @@
+@@ -2847,11 +2853,11 @@ func _is_player_build() -> bool:
  func _launch_token() -> String:
  	if Time.get_ticks_msec() < _launch_token_retry:
  		return ""
@@ -176,7 +252,7 @@
  		_launch_token_retry = Time.get_ticks_msec() + 10 * 60 * 1000
  	return ""
  
-@@ -2870,7 +2876,7 @@
+@@ -2870,7 +2876,7 @@ func _open_launch_queue() -> bool:
  	return _launch.open_queue(partition)
  
  func _current_launch_request(owner: Array) -> bool:
@@ -185,7 +261,7 @@
  		return true
  	if owner[3] == _launch:
  		_cancel_launch_request()
-@@ -2943,7 +2949,10 @@
+@@ -2943,7 +2949,10 @@ static func _test_lines(batch: Array, reply: Dictionary) -> PackedStringArray:
  				continue
  			for hint in row["warnings"]:
  				if typeof(hint) == TYPE_DICTIONARY and str(hint.get("message", "")) != "":
@@ -197,7 +273,7 @@
  	var lines := PackedStringArray()
  	for i in batch.size():
  		var line := "[Blazium test] %s: " % str(batch[i].get("event", ""))
-@@ -3091,7 +3100,7 @@
+@@ -3091,7 +3100,7 @@ func flush_standard_events(keepalive: bool = false) -> void:
  			hints["experiment_variant"] = _experiment_variant
  		if not _experiments.is_empty():
  			hints["experiments"] = _experiments.duplicate(true)
@@ -206,7 +282,7 @@
  	var token := ""
  	if _may_count_launches():
  		_launch.busy = true
-@@ -3192,10 +3201,10 @@
+@@ -3192,10 +3201,10 @@ func apply_lobby_presence(status: String, lobby_id: String, notice_exp: int = 0,
  		return
  	var token := jwt
  	var game := game_uid
@@ -219,7 +295,7 @@
  		http.queue_free()
  		return
  	http.request_completed.connect(_bind_reply(http, func(_result: int, code: int, _headers: PackedStringArray, raw: PackedByteArray) -> void:
-@@ -3295,10 +3304,10 @@
+@@ -3295,10 +3304,10 @@ func _progress(body: Dictionary, token: String = "", game: String = "") -> void:
  	if token == "" or not _valid_uid(game):
  		progress_failed.emit("Sign in before writing progress")
  		return
@@ -232,9 +308,23 @@
  		http.queue_free()
  		return
  	http.request_completed.connect(_bind_reply(http, func(_result: int, code: int, _headers: PackedStringArray, raw: PackedByteArray) -> void:
+diff --git a/addons/blazium_games/blazium_remote_config.gd b/addons/blazium_games/blazium_remote_config.gd
+index 3757a01..89c4aae 100644
+--- a/addons/blazium_games/blazium_remote_config.gd
++++ b/addons/blazium_games/blazium_remote_config.gd
+@@ -1,6 +1,6 @@
+ extends RefCounted
+ ## Local persistent cache, typed getters, and request helpers for Blazium Remote Config.
+-## Works on Windows, Linux, macOS, Web, Android, and iOS (stock Godot 4.3+ and Blazium Engine).
++## Works on Windows, Linux, macOS, Web, Android, and iOS (stock Godot 4.1+ and Blazium Engine).
+ ## Remote config is not analytics: it never requires analytics consent and never writes
+ ## user tokens, user IDs, device IDs, or install IDs to disk.
+ 
+diff --git a/addons/blazium_games/plugin.gd b/addons/blazium_games/plugin.gd
+index 8d8fd10..21528c0 100644
 --- a/addons/blazium_games/plugin.gd
 +++ b/addons/blazium_games/plugin.gd
-@@ -57,7 +57,7 @@
+@@ -57,7 +57,7 @@ func _fit_class_name() -> void:
  	if script != null:
  		script.source_code = fitted
  		script.reload(true)
@@ -243,7 +333,7 @@
  	if files.is_scanning():
  		await files.filesystem_changed
  	files.update_file(GAMES_SCRIPT)
-@@ -146,12 +146,12 @@
+@@ -146,12 +146,12 @@ func _exit_tree() -> void:
  
  func _ask_mod_kit() -> void:
  	if _kit_dialog == null:
