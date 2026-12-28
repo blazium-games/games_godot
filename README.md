@@ -180,7 +180,7 @@ python tests/run_tests.py --godot 4.8
 
 The test downloads the official Godot, exports a small game, crashes it in several ways and checks what arrives at a service on your computer. `addons/blazium_games_native/bin` then has the library for your system. For Android, run `scons platform=android arch=arm64` with `ANDROID_HOME` set.
 
-To release, write the version into `VERSION` and `CHANGELOG.md`, and push the tag `v<version>`. The workflow builds and tests everything again before it publishes.
+To release, write the version into `VERSION` and `CHANGELOG.md`, and push the tag `v<version>`. The workflow builds and tests everything again before it publishes. It signs the Windows library when the repository variable `SIGN_WINDOWS` is `true` and the environment `release` has the secrets `ES_USERNAME`, `ES_PASSWORD`, `CREDENTIAL_ID` and `ES_TOTP_SECRET` of SSL.com.
 
 ## Help and license
 
