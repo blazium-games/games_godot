@@ -8,6 +8,7 @@ It needs a Mac with Xcode. Godot's library for the simulator is only for Intel, 
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,16 @@ import run_tests as tests
 
 BUNDLE = "online.blazium.games.nativetest"
 LEFT_OUT = ("steps_aside",)
+# Godot 4.4 and newer use MetalFX, which the SDK of the simulator does not have. The app starts without it.
+METALFX = """--- !tapi-tbd
+tbd-version: 4
+targets: [ x86_64-ios-simulator ]
+install-name: '/System/Library/Frameworks/MetalFX.framework/MetalFX'
+exports:
+  - targets: [ x86_64-ios-simulator ]
+    objc-classes: [ MTLFXSpatialScalerDescriptor, MTLFXTemporalScalerDescriptor ]
+...
+"""
 
 
 def call(*command, check=True, timeout=900):
@@ -58,9 +69,27 @@ def build(godot, folder):
             raise
         print("Godot did not make the archive:", str(problem)[-1500:])
     configuration = "Debug" if tests.OPTIONS.debug else "Release"
-    call("xcodebuild", "-project", str(folder / "game/game.xcodeproj"), "-scheme", "game", "-configuration", configuration,
-         "-sdk", "iphonesimulator", "-derivedDataPath", str(folder / "derived"), "ARCHS=x86_64", "ONLY_ACTIVE_ARCH=NO",
-         "CODE_SIGNING_ALLOWED=NO", "EXCLUDED_ARCHS=", "build")
+    stubs = folder / "stubs"
+    framework = stubs / "MetalFX.framework"
+    framework.mkdir(parents=True)
+    (framework / "MetalFX.tbd").write_text(METALFX)
+
+    def xcodebuild(*settings):
+        done = subprocess.run(["xcodebuild", "-project", str(folder / "game/game.xcodeproj"), "-scheme", "game", "-configuration", configuration,
+                               "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(folder / "derived"), "ARCHS=x86_64", "ONLY_ACTIVE_ARCH=NO",
+                               "CODE_SIGNING_ALLOWED=NO", "EXCLUDED_ARCHS=", f"FRAMEWORK_SEARCH_PATHS=$(inherited) {stubs}", *settings, "build"],
+                              capture_output=True, timeout=900)
+        return done.returncode, (done.stdout + done.stderr).decode("utf-8", "replace")
+
+    code, output = xcodebuild()
+    missing = sorted(set(re.findall(r'"_(accesskit_\w+)", referenced from', output)))
+    if code and missing:
+        print(f"Godot's library for the simulator misses {len(missing)} functions of AccessKit. The test has empty ones.", flush=True)
+        (stubs / "accesskit.c").write_text("".join(f"void *{name}(void) {{ return 0; }}\n" for name in missing))
+        call("xcrun", "--sdk", "iphonesimulator", "clang", "-target", "x86_64-apple-ios14.0-simulator", "-c", str(stubs / "accesskit.c"), "-o", str(stubs / "accesskit.o"))
+        code, output = xcodebuild(f"OTHER_LDFLAGS=$(inherited) {stubs}/accesskit.o")
+    problems = [line[:400] for line in output.splitlines() if re.search(r"error|^ld: |^Undefined|referenced from|symbol\(s\)", line)]
+    assert code == 0, "Xcode did not make the app\n" + "\n".join(problems[:80])
     return next((folder / "derived/Build/Products" / f"{configuration}-iphonesimulator").glob("*.app"))
 
 

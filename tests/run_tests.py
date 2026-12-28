@@ -298,7 +298,11 @@ def export(godot, folder, preset=None, name=None):
     preset = preset or {"windows": "windows", "macos": "macos"}.get(system(), system().replace(".", "_"))
     target = folder / "game" / (name or {"windows": "game.exe", "macos": "game.app"}.get(system(), "game"))
     target.parent.mkdir()
-    output += editor("--export-debug" if OPTIONS.debug else "--export-release", preset, str(target))
+    export_game = ["--export-debug" if OPTIONS.debug else "--export-release", preset, str(target)]
+    output += editor(*export_game)
+    if not target.exists() and "Safe save failed" in output:
+        # A virus scanner had the new file open.
+        output += editor(*export_game)
     assert target.exists(), output
     if MACOS and not name:
         target = next((target / "Contents/MacOS").iterdir())
