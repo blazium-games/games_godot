@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from http.server import ThreadingHTTPServer
@@ -48,11 +49,20 @@ class Game(tests.Game):
     def run(self, *steps, crash=False, engine_arguments=()):
         result = self.user / "result.json"
         result.unlink(missing_ok=True)
-        try:
-            self.output = call("xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", "booted", BUNDLE, *engine_arguments, "--", *steps,
-                               check=False, timeout=90)
-        except subprocess.TimeoutExpired as problem:
-            raise AssertionError(f"the game did not end\n{(problem.stdout or b'').decode('utf-8', 'replace')[-6000:]}") from None
+        # A game cannot end itself on iOS, so the test ends it when the result is there.
+        with tempfile.TemporaryFile() as output:
+            game = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", "booted", BUNDLE, *engine_arguments, "--", *steps],
+                                    stdout=output, stderr=subprocess.STDOUT)
+            end = time.monotonic() + 90
+            while game.poll() is None and not result.exists() and time.monotonic() < end:
+                time.sleep(0.2)
+            ended = game.poll() is not None or result.exists()
+            time.sleep(0.5)
+            call("xcrun", "simctl", "terminate", "booted", BUNDLE, check=False)
+            game.wait(30)
+            output.seek(0)
+            self.output = output.read().decode("utf-8", "replace")
+        assert ended, f"the game did not end\n{self.output[-6000:]}"
         if crash:
             assert not result.exists(), f"the game did not crash\n{self.output}"
             return None
