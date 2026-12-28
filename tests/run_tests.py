@@ -300,6 +300,7 @@ def export(godot, folder, preset=None, name=None):
 
 def main():
     tests = {name[5:]: test for name, test in globals().items() if name.startswith("test_")}
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", default="4.8")
     parser.add_argument("--debug", action="store_true", help="Use the debug template.")
