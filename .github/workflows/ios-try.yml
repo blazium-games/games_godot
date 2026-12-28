@@ -1,29 +1,28 @@
-name: Android try
+name: iOS try
 on:
   push:
-    branches: [android]
+    branches: [ios]
 permissions:
   contents: read
 concurrency:
-  group: android-try
+  group: ios-try
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: true
           persist-credentials: false
-      - run: pip install --break-system-packages scons==4.11.1
-      - run: scons -j4 arch=x86_64
-      - run: |
-          for arch in arm64 arm32 x86_64; do
-            scons -j4 platform=android arch=$arch ANDROID_HOME=
-          done
-      - run: sh tools/split_symbols.sh
-      - run: python3 tools/package.py --platforms linux,android
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - run: pip install scons==4.11.1
+      - run: sh tools/build_ios.sh
+      - run: scons -j4 arch=universal
+      - run: python tools/package.py --platforms macos,ios
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
@@ -36,17 +35,17 @@ jobs:
       fail-fast: false
       matrix:
         godot: ["4.1.4", "4.3", "4.8"]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: macos-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: dist
           path: dist
-      - run: sh tools/start_emulator.sh
-      - run: python3 tests/run_android_tests.py --godot ${{ matrix.godot }}
-      - if: always()
-        run: python3 tests/run_android_tests.py --godot ${{ matrix.godot }} --debug
+      - run: python tests/run_ios_tests.py --godot ${{ matrix.godot }}

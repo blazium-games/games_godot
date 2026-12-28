@@ -28,7 +28,7 @@ APP = "11111111-2222-4333-8444-555555555555"
 OFF, EDITOR, NOT_SET_UP, NO_CONSENT, ENGINE, ACTIVE = range(6)
 MAIN, OTHER_THREAD, ABORT, ENGINE_ABORT = range(4)
 MACOS = sys.platform == "darwin"
-ANDROID = False  # run_android_tests.py sets it.
+ANDROID = IOS = False  # run_android_tests.py and run_ios_tests.py set them.
 
 
 class Service(BaseHTTPRequestHandler):
@@ -251,7 +251,7 @@ def test_steps_aside(game):
 def test_launcher(game):
     result = game.run("launcher=1")["launcher"]
     # The library has no version for macOS and ARM.
-    equal(result["available"], not ANDROID and system() in ("windows", "linux.x86_64"), "available")
+    equal(result["available"], not (ANDROID or IOS) and system() in ("windows", "linux.x86_64"), "available")
     equal(result["init"]["ok"], False, "init without a launcher")
     assert result["init"]["code"] in ("no_library", "no_host", "no_config", "not_logged_on"), result
     equal(result["token"]["code"], "not_started", "the token before init")

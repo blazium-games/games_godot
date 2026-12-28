@@ -60,6 +60,8 @@ elif platform == "android":
     env.Append(CCFLAGS=["-Wall"], ASPPFLAGS=[flag for flag in env["LINKFLAGS"] if str(flag).startswith("--target=")])
 else:
     env.Append(CCFLAGS=["-Wall"])
+    if platform == "ios":
+        env.Append(CCFLAGS=["-fvisibility=hidden"])
     env.Append(LINKFLAGS=["-framework", "CoreFoundation", "-framework", "CoreServices", "-framework", "Foundation"])
 
 def write_version(target, source, env):
@@ -89,5 +91,10 @@ for name in BREAKPAD[platform]:
 
 folder = "addons/blazium_games_native/bin/" + platform
 name = "blazium_games_native" + ("" if platform == "macos" else "." + env["arch"])
-library = env.SharedLibrary("%s/%s%s%s" % (folder, "" if platform == "windows" else "lib", name, env["SHLIBSUFFIX"]), objects)
+if platform == "ios":
+    # Godot links the library into the app. tools/build_ios.sh makes one file of these two.
+    library = env.StaticLibrary("build/ios/libobjects" + env["suffix"] + ".a", objects)
+    library += [lib for lib in env["LIBS"] if not isinstance(lib, str)]
+else:
+    library = env.SharedLibrary("%s/%s%s%s" % (folder, "" if platform == "windows" else "lib", name, env["SHLIBSUFFIX"]), objects)
 Default(library)
