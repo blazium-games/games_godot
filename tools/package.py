@@ -96,7 +96,7 @@ def main():
         files[ADDON + name] = (ROOT / name).read_bytes()
     if f'version="{version}"' not in (source / "plugin.cfg").read_text():
         raise SystemExit(f"plugin.cfg does not have the version {version}")
-    for path in [source / "plugin.cfg", *sorted((source / "luau").rglob("*"))]:
+    for path in [source / "plugin.cfg", source / "blazium_game_server.gd", *sorted((source / "luau").rglob("*"))]:
         if path.is_file() and path.suffix not in (".import", ".uid"):
             files[ADDON + path.relative_to(source).as_posix()] = path.read_bytes()
     for platform in options.platforms.split(","):

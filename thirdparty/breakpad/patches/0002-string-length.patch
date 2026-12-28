@@ -1,4 +1,4 @@
-diff --git a/src/client/minidump_file_writer.cc b/thirdparty/breakpad/src/client/minidump_file_writer.cc
+diff --git a/src/client/minidump_file_writer.cc b/src/client/minidump_file_writer.cc
 index 5c3c5cb..a662ea5 100644
 --- a/src/client/minidump_file_writer.cc
 +++ b/src/client/minidump_file_writer.cc

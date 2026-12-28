@@ -17,7 +17,10 @@ version = Path("VERSION").read_text().strip()
 # One library serves the editor, debug exports and release exports. It is built for Godot 4.1, and
 # every later version of Godot 4 loads it.
 Path("gen").mkdir(exist_ok=True)
-api = json.dumps(generate_trimmed_api("godot-cpp/gdextension/extension_api.json", "build_profile.json"))
+api = generate_trimmed_api("godot-cpp/gdextension/extension_api.json", "build_profile.json")
+# The bindings refuse a Godot that is older than this. Version 4.1.4 has the same interface as 4.1.
+api["header"]["version_patch"] = 0
+api = json.dumps(api)
 api_file = Path("gen/extension_api.json")
 if not api_file.exists() or api_file.read_text() != api:
     api_file.write_text(api)

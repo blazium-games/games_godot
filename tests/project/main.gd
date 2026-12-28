@@ -43,6 +43,13 @@ func _ready() -> void:
 					await get_tree().process_frame
 			"launcher":
 				result.launcher = {"available": BlaziumLauncher.is_available(), "init": BlaziumLauncher.init(), "token": BlaziumLauncher.request_token("sapi")}
+			"server":
+				var server := BlaziumGameServer.new()
+				server.api = str(ProjectSettings.get_setting("blazium/crash/endpoint")).trim_suffix("/public/crashes")
+				add_child(server)
+				result.players = []
+				for player in [["test key", "good"], ["test key", "old"], ["other key", "good"], ["", "good"], ["test key", "a\nb"]]:
+					result.players.append(await server.verify_player(player[0], player[1]))
 			"crash":
 				await get_tree().process_frame
 				await get_tree().process_frame

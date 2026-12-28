@@ -45,6 +45,13 @@ class Service(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if self.path == "/api/v1/server/verify-player":
+            token = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["token"]
+            if self.headers["X-Server-Key"] != "test key":
+                return self.answer(401, {"message": "Wrong key."})
+            if token != "good":
+                return self.answer(409, {"message": "Used before."})
+            return self.answer(200, {"data": {"user_uid": APP, "game_uid": APP}})
         report = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         build = self.headers["X-Build-Id"]
         with self.lock:
@@ -195,6 +202,13 @@ def test_with_the_addon(game):
     check_report("both")
 
 
+def test_server(game):
+    """BlaziumGameServer asks who a player is. It needs no native library."""
+    players = game.run("server=1")["players"]
+    equal(players[0], {"ok": True, "user_uid": APP, "game_uid": APP}, "a good token")
+    equal([row["code"] for row in players[1:]], ["already_used", "refused", "bad_request", "bad_request"], "the other answers")
+
+
 def test_refused(game):
     game.run("build=refused", "consent=yes", f"crash={MAIN}", crash=True)
     result = game.run("until_sent=1")
@@ -284,7 +298,9 @@ def main():
     OPTIONS = parser.parse_args()
     godot = fetch(OPTIONS.godot, os.environ.get("GODOT_FOLDER", ROOT / "build/godot"))
     # Letters outside of ASCII, because the names of players have them.
-    folder = ROOT / "build" / f"tests ü 試 {OPTIONS.port}"
+    # Godot 4.1 and 4.2 misspell such folders themselves on Linux and macOS.
+    old = OPTIONS.godot.startswith(("4.1", "4.2")) and sys.platform != "win32"
+    folder = ROOT / "build" / f"tests {'plain' if old else 'ü 試'} {OPTIONS.port}"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     program, project = export(godot, folder)

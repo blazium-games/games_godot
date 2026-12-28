@@ -18,7 +18,11 @@ class Minidump:
         for i in range(struct.unpack_from("<I", data, at)[0]):
             base, size, _, _, name = struct.unpack_from("<QIIII", data, at + 4 + 108 * i)
             length = struct.unpack_from("<I", data, name)[0]
-            text = data[name + 4 : name + 4 + length].decode("utf-16-le")
+            raw = data[name + 4 : name + 4 + length]
+            try:
+                text = raw.decode("utf-16-le")
+            except UnicodeDecodeError as problem:
+                raise AssertionError(f"module {i} at {base:#x} has a bad name at {name}, {length} bytes, after {self.modules[-2:]}: {raw[:300]!r}") from problem
             self.modules.append((base, size, text.replace("\\", "/").rsplit("/", 1)[-1]))
         at = streams[THREADS]
         self.threads = [struct.unpack_from("<I", data, at + 4 + 48 * i)[0] for i in range(struct.unpack_from("<I", data, at)[0])]

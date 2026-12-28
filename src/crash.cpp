@@ -291,13 +291,24 @@ void BlaziumCrash::_start_capture() {
 	}
 	if (bool(_setting("blazium/crash/include_system_info"))) {
 		context["locale"] = OS::get_singleton()->get_locale();
-		context["cpu"] = OS::get_singleton()->get_processor_name();
+		const String cpu = OS::get_singleton()->get_processor_name();
+		// Godot knows no name on many ARM computers with Linux.
+		context["cpu"] = cpu.is_empty() ? Engine::get_singleton()->get_architecture_name() : cpu;
 	}
 	_apply_player_ids();
 	_publish_context();
 	if (!capturing) {
 		capture_start(true);
 		capturing = true;
+	}
+	_sample_early();
+}
+
+// A game can crash before the first frame that counts. Its report still names the scene.
+void BlaziumCrash::_sample_early() {
+	if (attached && capturing && !system_sampled) {
+		sampled_ms = Time::get_singleton()->get_ticks_msec();
+		_sample_context(sampled_ms);
 	}
 }
 
@@ -497,6 +508,7 @@ void BlaziumCrash::_attach() {
 	tree->get_root()->connect("tree_exiting", Callable(this, "_detach"));
 	// Let the game finish its first frames before anything is sent.
 	startup_frames = 10;
+	_sample_early();
 }
 
 void BlaziumCrash::_detach() {

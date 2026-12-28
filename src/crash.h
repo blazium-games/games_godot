@@ -125,6 +125,7 @@ private:
 	void _read_consent();
 	void _start_capture();
 	void _stop_capture();
+	void _sample_early();
 	void _apply_player_ids();
 	void _attach();
 	void _detach();
