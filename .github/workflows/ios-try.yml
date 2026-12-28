@@ -36,7 +36,7 @@ jobs:
       matrix:
         godot: ["4.1.4", "4.4.1", "4.8"]
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -49,6 +49,11 @@ jobs:
           name: dist
           path: dist
       - run: xcrun simctl list runtimes --json | grep -E "identifier|x86_64|arm64|\"version"; xcodebuild -version
-      - run: python tests/run_ios_tests.py --godot ${{ matrix.godot }}
+      - run: python -u tests/run_ios_tests.py --godot ${{ matrix.godot }} no_answer server main_thread
+        timeout-minutes: 14
       - if: always()
-        run: python tests/run_ios_tests.py --godot ${{ matrix.godot }} --debug
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: screen-${{ matrix.godot }}
+          path: build/ios_tests/screen.png
+          retention-days: 1

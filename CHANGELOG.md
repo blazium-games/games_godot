@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- `BlaziumCrash` also works on iOS. It saves a minidump when the game crashes on an iPhone or iPad and sends the report at the next start, after the player agreed.
+- The library for Windows is signed.
+
 ## 0.1.1
 
 - The ZIP with the addon has version 1.13.0 of the addon. It runs in Godot 4.1 and 4.2 without changes, and it counts the first session of a new player in a game with its own consent screen.
@@ -8,7 +13,7 @@
 
 The first version.
 
-- `BlaziumCrash` saves a minidump when a game made with Godot 4.1 to 4.8 crashes, on Windows x86_64, Linux x86_64 and arm64, macOS, Android and iOS. It sends the report to Blazium Games at the next start, after the player agreed.
+- `BlaziumCrash` saves a minidump when a game made with Godot 4.1 to 4.8 crashes, on Windows x86_64, Linux x86_64 and arm64, macOS and Android. It sends the report to Blazium Games at the next start, after the player agreed.
 - Reports about a frozen game on Windows and Linux. They are sent only when the player asks for it.
 - `BlaziumLauncher` connects a game with the Blazium launcher, and a dedicated server with Blazium Games, on Windows and Linux x86_64.
 - `BlaziumLauncher` has every call of the SDK library.

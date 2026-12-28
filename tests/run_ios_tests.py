@@ -57,17 +57,28 @@ class Game(tests.Game):
             while game.poll() is None and not result.exists() and time.monotonic() < end:
                 time.sleep(0.2)
             ended = game.poll() is not None or result.exists()
+            state = "" if ended else self.look()
             time.sleep(0.5)
             call("xcrun", "simctl", "terminate", "booted", BUNDLE, check=False)
             game.wait(30)
             output.seek(0)
             self.output = output.read().decode("utf-8", "replace")
-        assert ended, f"the game did not end\n{self.output[-6000:]}"
+        assert ended, f"the game did not end\n{self.output[-6000:]}\n{state}"
         if crash:
             assert not result.exists(), f"the game did not crash\n{self.output}"
             return None
         assert result.exists(), f"the game ended early\n{self.output}"
         return json.loads(result.read_text(encoding="utf-8"))
+
+
+    def look(self):
+        """What the game does right now. A game in the simulator is a program of the Mac."""
+        call("xcrun", "simctl", "io", "booted", "screenshot", str(tests.ROOT / "build/ios_tests/screen.png"), check=False)
+        found = subprocess.run(["pgrep", "-f", "/game.app/game"], capture_output=True, text=True).stdout.split()
+        stack = call("sample", found[-1], "2", "-mayDie", check=False) if found else "The game does not run."
+        files = "\n".join(str(path.relative_to(self.user)) for path in self.user.rglob("*"))
+        log = call("xcrun", "simctl", "spawn", "booted", "log", "show", "--last", "2m", "--style", "compact", "--predicate", 'process == "game"', check=False)
+        return f"Files:\n{files}\nStack:\n{stack[:7000]}\nLog:\n{log[-5000:]}"
 
 
 def build(godot, folder):
@@ -138,6 +149,8 @@ def main():
             failed += 1
             error = f"\n{type(problem).__name__}: {problem}"
         print(f"{'FAILED' if error else 'ok':6} {name} ({time.monotonic() - began:.1f} s){error}", flush=True)
+        if failed == 3:
+            sys.exit("Three tests failed. The others did not run.")
     print(f"{len(names) - failed} of {len(names)} tests passed with Godot {options.godot} on iOS ({'debug' if options.debug else 'release'})")
     sys.exit(bool(failed))
 
