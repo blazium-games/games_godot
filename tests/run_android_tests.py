@@ -117,7 +117,11 @@ def main():
         presets.write_text(before)
 
     adb("wait-for-device")
-    adb("root")
+    for attempt in range(5):  # The connection can close for a moment while the emulator starts.
+        if "unable to connect" not in adb("root", check=attempt == 4):
+            break
+        time.sleep(3)
+        adb("wait-for-device")
     adb("wait-for-device")
     adb("reverse", f"tcp:{options.port}", f"tcp:{options.port}")
     shell("settings put global hide_error_dialogs 1; svc power stayon true; input keyevent 82")

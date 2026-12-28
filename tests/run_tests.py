@@ -127,9 +127,10 @@ def check_report(build, kind="crash", in_library=True):
     assert "Written by" in log and "someone@example.com" not in log, log
     dump = Minidump(Service.files[build, "dump"])
     names = [name for _, _, name in dump.modules]
-    assert any("blazium_games_native" in name for name in names), names
+    library = "game" if IOS else "blazium_games_native"  # On iOS it is a part of the app.
+    assert any(library in name for name in names), names
     if in_library:
-        assert "blazium_games_native" in (dump.module_at(dump.pc) or ""), (hex(dump.pc or 0), names)
+        assert library in (dump.module_at(dump.pc) or ""), (hex(dump.pc or 0), names)
         assert dump.crash_thread in dump.threads
     return report, dump
 
@@ -306,7 +307,11 @@ def export(godot, folder, preset=None, name=None):
     preset = preset or {"windows": "windows", "macos": "macos"}.get(system(), system().replace(".", "_"))
     target = folder / "game" / (name or {"windows": "game.exe", "macos": "game.app"}.get(system(), "game"))
     target.parent.mkdir()
-    output += editor("--export-debug" if OPTIONS.debug else "--export-release", preset, str(target))
+    export_game = ["--export-debug" if OPTIONS.debug else "--export-release", preset, str(target)]
+    output += editor(*export_game)
+    if not target.exists() and "Safe save failed" in output:
+        # A virus scanner had the new file open.
+        output += editor(*export_game)
     assert target.exists(), output
     if MACOS and not name:
         target = next((target / "Contents/MacOS").iterdir())

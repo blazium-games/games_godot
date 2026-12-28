@@ -14,6 +14,7 @@ class Minidump:
             kind, size, offset = struct.unpack_from("<III", data, directory + 12 * i)
             streams[kind] = offset
             sizes[kind] = size
+        assert MODULES in streams and THREADS in streams, f"parts are missing: {len(data)} bytes, {count} places, sizes {sizes}, places {streams}"
         at, count = self.rows(data, streams[MODULES], sizes[MODULES], 108)
         self.modules = []
         for i in range(count):
