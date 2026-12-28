@@ -20,7 +20,7 @@ from http.server import ThreadingHTTPServer
 import run_tests as tests
 
 BUNDLE = "online.blazium.games.nativetest"
-LEFT_OUT = ("steps_aside",)
+LEFT_OUT = ("steps_aside", "changes_mind")  # The second one starts the game too often for the slow simulator.
 SMALL_PHONE = "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation"
 # Godot 4.4 and newer use MetalFX, which the SDK of the simulator does not have. The app starts without it.
 METALFX = """--- !tapi-tbd

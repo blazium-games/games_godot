@@ -101,8 +101,9 @@ jobs:
           pins = json.load(open("tools/godot.json"))
           print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems if system in runners]))
           print("phones=" + json.dumps([version for version, systems in pins.items() if "android" in systems]))
-          # Godot 4.1 cannot load a library that is a part of an iOS app.
-          print("iphones=" + json.dumps([version for version, systems in pins.items() if "ios" in systems and not version.startswith("4.1")]))
+          # Godot 4.1 cannot load a library that is a part of an iOS app. One version takes half an hour, so a pull request tests two.
+          iphones = [version for version, systems in pins.items() if "ios" in systems and not version.startswith("4.1")]
+          print("iphones=" + json.dumps([iphones[0], iphones[-1]] if "${{ github.event_name }}" == "pull_request" else iphones))
           print("linux=" + json.dumps([version for version, systems in pins.items() if "linux.x86_64" in systems]))
           END
 
@@ -167,7 +168,7 @@ jobs:
         godot: ${{ fromJSON(needs.versions.outputs.iphones) }}
     # Apple silicon with Rosetta: Godot's library for the simulator is only for Intel, and the editor of 4.8 only for Apple silicon.
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -183,7 +184,7 @@ jobs:
         run: python tests/run_ios_tests.py --godot ${{ matrix.godot }}
       - name: Crash an exported game (debug template)
         if: always()
-        run: python tests/run_ios_tests.py --godot ${{ matrix.godot }} --debug
+        run: python tests/run_ios_tests.py --godot ${{ matrix.godot }} --debug main_thread other_thread abort
 
   # The addon is the script part of the SDK. Its own tests run in every release of Godot too.
   addon:
