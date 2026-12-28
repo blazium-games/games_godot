@@ -9,14 +9,15 @@ class Minidump:
     def __init__(self, data):
         magic, _, count, directory = struct.unpack_from("<4sIII", data)
         assert magic == b"MDMP", "not a minidump"
-        streams = {}
+        streams, sizes = {}, {}
         for i in range(count):
             kind, size, offset = struct.unpack_from("<III", data, directory + 12 * i)
             streams[kind] = offset
-        at = streams[MODULES]
+            sizes[kind] = size
+        at, count = self.rows(data, streams[MODULES], sizes[MODULES], 108)
         self.modules = []
-        for i in range(struct.unpack_from("<I", data, at)[0]):
-            base, size, _, _, name = struct.unpack_from("<QIIII", data, at + 4 + 108 * i)
+        for i in range(count):
+            base, size, _, _, name = struct.unpack_from("<QIIII", data, at + 108 * i)
             length = struct.unpack_from("<I", data, name)[0]
             raw = data[name + 4 : name + 4 + length]
             try:
@@ -24,8 +25,8 @@ class Minidump:
             except UnicodeDecodeError as problem:
                 raise AssertionError(f"module {i} at {base:#x} has a bad name at {name}, {length} bytes, after {self.modules[-2:]}: {raw[:300]!r}") from problem
             self.modules.append((base, size, text.replace("\\", "/").rsplit("/", 1)[-1]))
-        at = streams[THREADS]
-        self.threads = [struct.unpack_from("<I", data, at + 4 + 48 * i)[0] for i in range(struct.unpack_from("<I", data, at)[0])]
+        at, count = self.rows(data, streams[THREADS], sizes[THREADS], 48)
+        self.threads = [struct.unpack_from("<I", data, at + 48 * i)[0] for i in range(count)]
         self.code = self.address = self.crash_thread = None
         if EXCEPTION in streams:
             at = streams[EXCEPTION]
@@ -34,6 +35,14 @@ class Minidump:
             # The instruction where the thread stopped. The exception can hold the bad data address.
             machine = {1232: 248, 912: 264, 796: 264}.get(size)
             self.pc = struct.unpack_from("<Q", data, context + machine)[0] if machine else None
+
+    @staticmethod
+    def rows(data, at, size, row):
+        """Where the rows of a list begin, and how many there are. On macOS four empty bytes can come first."""
+        count = struct.unpack_from("<I", data, at)[0]
+        padding = size - 4 - count * row
+        assert padding in (0, 4), f"a list with {count} rows of {row} bytes has {size} bytes"
+        return at + 4 + padding, count
 
     def module_at(self, address):
         for base, size, name in self.modules:
