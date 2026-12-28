@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - The ZIP with the addon has version 1.13.0 of the addon. It runs in Godot 4.1 and 4.2 without changes, and it counts the first session of a new player in a game with its own consent screen.
 
