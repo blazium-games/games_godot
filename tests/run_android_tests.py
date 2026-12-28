@@ -111,6 +111,7 @@ def main():
     finally:
         presets.write_text(before)
 
+    adb("wait-for-device")
     adb("root")
     adb("wait-for-device")
     adb("reverse", f"tcp:{options.port}", f"tcp:{options.port}")

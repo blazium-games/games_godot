@@ -49,3 +49,5 @@ jobs:
           name: dist
           path: dist
       - run: python tests/run_ios_tests.py --godot ${{ matrix.godot }}
+      - if: always()
+        run: python tests/run_ios_tests.py --godot ${{ matrix.godot }} --debug
