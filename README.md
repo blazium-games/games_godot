@@ -73,10 +73,10 @@ if crash:
 
 Nothing is saved or sent before the player said yes. After a no, the waiting reports are deleted.
 
-- The minidump: the call stacks and registers of all threads, the names of the loaded libraries, and small pieces of memory around the stacks.
+- The minidump: the call stacks and registers of all threads, the names of the loaded libraries, and small pieces of memory around the stacks. Turn it off with `include_dump`; the dump then stays on the device until the report is sent, and the report has no call stack.
 - The game's name, version, build ID and channel, the Godot version, the system, and the time of the crash.
 - The last 64 KiB of the log. Turn it off with `include_log`.
-- The language, the names of the processor, graphics card and driver, the window's size and whether it was in front. Turn it off with `include_system_info`.
+- The names of the processor, graphics card and driver. Turn it off with `include_system_info`.
 - Only when you turn on `capture_context`: the scene, frame rate, memory use, and the steps and tags that you set with `add_breadcrumb()` and `set_tag()`.
 
 User names, computer names, home folders, email and network addresses, and keys are removed from the log and from your texts before sending. The minidump is not changed, so a path inside it can contain a user name. Tell your players about crash reports in your privacy policy.
@@ -89,6 +89,7 @@ All are under `blazium/crash/` in the project settings.
 | --- | --- | --- |
 | `enabled` | on | |
 | `send` | At the Next Start | **With the Crash Window** opens the [Blazium crash window](https://github.com/blazium-games/blazium_crash_reporter) when its program `crash_reporter` lies beside the game. **Only When the Game Asks** leaves it to `send_report()` and `send_pending()`. |
+| `include_dump` | on | Without it, reports never use the crash window. |
 | `include_log`, `log_kb` | on, 64 | |
 | `include_system_info` | on | |
 | `capture_context` | off | |
