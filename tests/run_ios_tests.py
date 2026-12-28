@@ -92,7 +92,9 @@ class Game(tests.Game):
         stack = call("sample", found[-1], "2", "-mayDie", check=False) if found else "The game does not run."
         files = "\n".join(str(path.relative_to(self.user)) for path in self.user.rglob("*"))
         log = call("xcrun", "simctl", "spawn", "booted", "log", "show", "--last", "2m", "--style", "compact", "--predicate", 'process == "game"', check=False)
-        return f"Files:\n{files}\nStack:\n{stack[:7000]}\nLog:\n{log[-5000:]}"
+        written = self.user / "logs/godot.log"
+        written = written.read_text(encoding="utf-8", errors="replace") if written.exists() else ""
+        return f"The log of the game:\n{written[-5000:]}\nFiles:\n{files}\nStack:\n{stack[:7000]}\nLog:\n{log[-5000:]}"
 
 
 def build(godot, folder):
