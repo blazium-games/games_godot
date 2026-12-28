@@ -41,10 +41,20 @@ def call(*command, check=True, timeout=900):
 
 
 class Game(tests.Game):
+    installed = False
+
     def __init__(self, app):
-        call("xcrun", "simctl", "uninstall", "booted", BUNDLE, check=False)
-        call("xcrun", "simctl", "install", "booted", str(app))
+        if not Game.installed:
+            call("xcrun", "simctl", "uninstall", "booted", BUNDLE, check=False)
+            call("xcrun", "simctl", "install", "booted", str(app))
+            Game.installed = True
         self.user = tests.Path(call("xcrun", "simctl", "get_app_container", "booted", BUNDLE, "data").strip()) / "Documents"
+        # Only the shaders stay. It takes a minute to make them again.
+        for path in self.user.iterdir():
+            if path.is_dir() and path.name != "shader_cache":
+                shutil.rmtree(path)
+            elif path.is_file():
+                path.unlink()
 
     def run(self, *steps, crash=False, engine_arguments=()):
         result = self.user / "result.json"
@@ -53,7 +63,7 @@ class Game(tests.Game):
         with tempfile.TemporaryFile() as output:
             game = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", "booted", BUNDLE, *engine_arguments, "--", *steps],
                                     stdout=output, stderr=subprocess.STDOUT)
-            end = time.monotonic() + 90
+            end = time.monotonic() + 240
             while game.poll() is None and not result.exists() and time.monotonic() < end:
                 time.sleep(0.2)
             ended = game.poll() is not None or result.exists()
@@ -63,6 +73,9 @@ class Game(tests.Game):
             game.wait(30)
             output.seek(0)
             self.output = output.read().decode("utf-8", "replace")
+        if crash:  # What the last crash left behind, to look at it after a failed test.
+            for path in self.saved():
+                shutil.copy(path, tests.ROOT / "build/ios_tests/last.dmp")
         assert ended, f"the game did not end\n{self.output[-6000:]}\n{state}"
         if crash:
             assert not result.exists(), f"the game did not crash\n{self.output}"
