@@ -199,6 +199,13 @@ def test_player_says_no(game):
     assert "no" not in Service.tries, "something was sent after a no"
 
 
+def test_changes_mind(game):
+    # Each no stops the capture. The game must still run and end after it.
+    game.run("build=mind", "change_consent=600")
+    game.run("build=mind", "change_consent=601", f"crash={MAIN}", crash=True)
+    equal(len(game.saved()), 1, "the number of saved dumps")
+
+
 def test_addon_consent(game):
     # The addon saves its file while the game runs. The extension sees it within a second or two.
     game.run("build=addon", "addon_consent=crashes,usage", "wait=2.5", "ids=1", f"crash={MAIN}", crash=True)
