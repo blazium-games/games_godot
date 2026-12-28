@@ -36,20 +36,21 @@ The extension does not replace the addon. It lies in its own folder, `addons/bla
 
 1. Unpack the ZIP into your project folder and restart the editor.
 2. Open **Project > Project Settings > Blazium > Game** and set **Game UID**. It is on your game's page on blazium.games.
-3. Ask the player, and save the answer:
+3. Upload a build, so that Blazium Games knows its build ID. See **The build ID** below.
+4. Ask the player, and save the answer:
 
    ```gdscript
    BlaziumCrash.set_consent(true) # Or false. Do this once, after the player chose.
    ```
 
    With the addon, use its consent window or `$BlaziumGames.set_consent(...)` instead. The extension reads the same answer.
-4. Export the game, start it, and crash it on purpose:
+5. Export the game, start it, and crash it on purpose:
 
    ```gdscript
    BlaziumCrash.induce_crash()
    ```
 
-5. Start the game again. The report is sent, and you find it under **Crashes** of your game.
+6. Start the game again. The report is sent, and you find it under **Crashes** of your game.
 
 It is off in the editor and in a game that you start with Play. `BlaziumCrash.get_status()` says why nothing is saved. The class is described in the editor's help (F1, `BlaziumCrash`).
 
@@ -89,7 +90,7 @@ All are under `blazium/crash/` in the project settings.
 | `build_channel`, `contact_url`, `privacy_policy_url` | | Shown with the report. |
 | `crash_window`, `endpoint` | | For special setups. |
 
-The build ID comes from `.blazium-build.yml` beside the game, which the Blazium command line tool writes. Without that file it is `blazium/game/build_id`, and then the game's version.
+**The build ID** has to be the ID of a build that you uploaded to Blazium Games. The service refuses a report with another one: `HTTP 403: Unknown build id for this app`. The report then stays on the player's device for the next try. The ID comes from `.blazium-build.yml` beside the game, which the Blazium command line tool writes, or from `blazium/game/build_id` in the project settings, or from `BlaziumCrash.configure()`. Without any of them the game's version is sent, which the service does not know.
 
 ### Frozen games
 

@@ -58,7 +58,7 @@ class Service(BaseHTTPRequestHandler):
             again = [t for t in self.tries if t == build]
             self.tries.append(build)
         if build == "refused":
-            return self.answer(422, {"ok": False})
+            return self.answer(422, {"success": False, "error": {"code": 4030, "message": "The reason."}})
         if build == "later" and not again:
             return self.answer(503, {"ok": False}, [("Retry-After", "3600")])
         assert self.path == "/api/v1/public/crashes" and self.headers["X-App-Id"] == APP
@@ -212,7 +212,7 @@ def test_server(game):
 def test_refused(game):
     game.run("build=refused", "consent=yes", f"crash={MAIN}", crash=True)
     result = game.run("until_sent=1")
-    equal([row[2] for row in result["failed"]], [422], "failed")
+    equal([row[1:] for row in result["failed"]], [["HTTP 422: The reason.", 422]], "failed")
     result = game.run("wait=2")
     equal([row["state"] for row in result["pending"]], ["refused"], "the state")
     equal(Service.tries.count("refused"), 1, "the number of tries")

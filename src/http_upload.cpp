@@ -129,6 +129,18 @@ static UploadResult _exchange(HTTPClient::Method p_method, const String &p_url, 
 	}
 	result.error = FAILED;
 	result.message = result.code ? String("HTTP ") + String::num_int64(result.code) : String("The connection was lost.");
+	if (r_answer && result.code) {
+		// The reason of the service, for example a build ID that it does not know.
+		Ref<JSON> json;
+		json.instantiate();
+		if (json->parse(*r_answer) == OK && json->get_data().get_type() == Variant::DICTIONARY) {
+			const Variant error = Dictionary(json->get_data()).get("error", Variant());
+			const String reason = error.get_type() == Variant::DICTIONARY ? String(Dictionary(error).get("message", String())) : String();
+			if (!reason.is_empty()) {
+				result.message += ": " + reason.left(200);
+			}
+		}
+	}
 	const PackedStringArray headers = client->get_response_headers();
 	for (int i = 0; i < headers.size(); i++) {
 		if (headers[i].to_lower().begins_with("retry-after:")) {
