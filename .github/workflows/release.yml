@@ -13,8 +13,6 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       tag: ${{ github.ref_name }}
-    # The job that signs needs it to read the secrets of its environment.
-    secrets: inherit
 
   release:
     needs: ci

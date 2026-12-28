@@ -159,6 +159,7 @@ The token comes from `request_scoped_token("server")` of the addon, or `BlaziumL
 
 ## Known limits
 
+- The Windows library is not signed.
 - On macOS a frozen game makes no report, because an open menu also stops the frames of a healthy game. The library has only an ad-hoc signature. Sign it together with your game.
 - On Android and iOS a frozen game makes no report, because the system stops the frames of a game in the background.
 - Godot 4.1 and 4.2 print a message about `editor_help_load_xml_from_utf8_chars` at the start. It is harmless.
@@ -180,7 +181,7 @@ python tests/run_tests.py --godot 4.8
 
 The test downloads the official Godot, exports a small game, crashes it in several ways and checks what arrives at a service on your computer. `addons/blazium_games_native/bin` then has the library for your system. For Android, run `scons platform=android arch=arm64` with `ANDROID_HOME` set. For iOS, run `sh tools/build_ios.sh` on a Mac.
 
-To release, write the version into `VERSION` and `CHANGELOG.md`, and push the tag `v<version>`. The workflow builds and tests everything again before it publishes. It signs the Windows library when the repository variable `SIGN_WINDOWS` is `true` and the environment `release` has the secrets `ES_USERNAME`, `ES_PASSWORD`, `CREDENTIAL_ID` and `ES_TOTP_SECRET` of SSL.com.
+To release, write the version into `VERSION` and `CHANGELOG.md`, and push the tag `v<version>`. The workflow builds and tests everything again before it publishes.
 
 ## Help and license
 
