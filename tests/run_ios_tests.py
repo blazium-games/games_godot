@@ -21,6 +21,7 @@ import run_tests as tests
 
 BUNDLE = "online.blazium.games.nativetest"
 LEFT_OUT = ("steps_aside",)
+SMALL_PHONE = "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation"
 # Godot 4.4 and newer use MetalFX, which the SDK of the simulator does not have. The app starts without it.
 METALFX = """--- !tapi-tbd
 tbd-version: 4
@@ -143,11 +144,12 @@ def main():
 
     listed = json.loads(call("xcrun", "simctl", "list", "--json"))
     systems = [runtime["identifier"] for runtime in listed["runtimes"] if runtime["isAvailable"] and "x86_64" in runtime.get("supportedArchitectures", ["x86_64"])]
-    phone = next(device for system in sorted(systems, reverse=True) if "iOS" in system
-                 for device in listed["devices"].get(system, []) if device["isAvailable"] and "iPhone" in device["name"])
-    print("The simulator:", phone["name"], phone["deviceTypeIdentifier"], flush=True)
-    call("xcrun", "simctl", "boot", phone["udid"], check=False)
-    call("xcrun", "simctl", "bootstatus", phone["udid"], "-b")
+    system = max((system for system in systems if "iOS" in system), key=lambda name: [int(part) for part in re.findall(r"\d+", name)])
+    # A small screen, because the simulator draws without a graphics card.
+    phone = call("xcrun", "simctl", "create", "Blazium test", SMALL_PHONE, system).strip().splitlines()[-1]
+    print("The simulator:", system, flush=True)
+    call("xcrun", "simctl", "boot", phone, check=False)
+    call("xcrun", "simctl", "bootstatus", phone, "-b")
     server = ThreadingHTTPServer(("127.0.0.1", options.port), tests.Service)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 

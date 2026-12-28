@@ -5,6 +5,8 @@ var result := {"sent": [], "failed": [], "freezes": []}
 
 
 func _ready() -> void:
+	if OS.get_name() == "iOS":
+		RenderingServer.render_loop_enabled = false # The simulator draws without a graphics card. One frame can take a second.
 	BlaziumCrash.report_sent.connect(func(id: String, code: String): result.sent.append([id, code]))
 	BlaziumCrash.report_failed.connect(func(id: String, message: String, code: int): result.failed.append([id, message, code]))
 	BlaziumCrash.freeze_report_ready.connect(func(id: String): result.freezes.append(id))

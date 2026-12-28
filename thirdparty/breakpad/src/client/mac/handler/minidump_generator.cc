@@ -1000,11 +1000,21 @@ bool MinidumpGenerator::WriteThreadListStream(
   if (task_threads(crashing_task_, &threads_for_task, &thread_count))
     return false;
 
-  // Don't include the generator thread
-  if (handler_thread_ != MACH_PORT_NULL)
-    non_generator_thread_count = thread_count - 1;
-  else
-    non_generator_thread_count = thread_count;
+  // Don't include the generator thread, and no thread that the system does not
+  // let us read, such as the helper of Rosetta. The report would end there.
+  non_generator_thread_count = 0;
+  for (unsigned int i = 0; i < thread_count; ++i) {
+    breakpad_thread_state_data_t state;
+    mach_msg_type_number_t state_count
+        = static_cast<mach_msg_type_number_t>(sizeof(state));
+    if (threads_for_task[i] == handler_thread_)
+      continue;
+    if (threads_for_task[i] != exception_thread_ &&
+        !GetThreadState(threads_for_task[i], state, &state_count))
+      threads_for_task[i] = handler_thread_;
+    else
+      ++non_generator_thread_count;
+  }
   if (!list.AllocateObjectAndArray(non_generator_thread_count,
                                    sizeof(MDRawThread)))
     return false;
