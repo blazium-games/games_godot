@@ -50,7 +50,7 @@
 			<return type="Dictionary" />
 			<param index="0" name="lobby_type" type="String" />
 			<description>
-				Creates a lobby of this type, such as [code]public[/code].
+				Creates a lobby. An empty text uses the lobby type that is set for your game. [code]relay[/code] or [code]scripted[/code] is accepted only when it is that type, and the lobby server refuses every other text.
 			</description>
 		</method>
 		<method name="currency_earned">
