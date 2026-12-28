@@ -1,4 +1,4 @@
-"""Runs the addon's own tests in one version of Godot, with the changes that the release ZIP has.
+"""Runs the addon's own tests in one version of Godot.
 
     python tests/run_addon_tests.py --godot 4.1.4 --addon <folder with games_plugin at the version in tools/downloads.json>
 """
@@ -21,7 +21,5 @@ options = parser.parse_args()
 
 version = re.search(r'version="(.+)"', (options.addon / "addons/blazium_games/plugin.cfg").read_text(encoding="utf-8")).group(1)
 assert f"/v{version}/" in (ROOT / "tools/downloads.json").read_text(encoding="utf-8"), f"the ZIP has another version than {version}"
-for patch in ("tools/addon_older_godot.patch", "tests/addon_tests.patch"):
-    subprocess.run(["git", "-c", "core.autocrlf=false", "apply", str(ROOT / patch)], cwd=options.addon, check=True)
 godot = fetch(options.godot, ROOT / "build/godot")
 sys.exit(subprocess.run([sys.executable, "tests/run_engine_tests.py", str(godot), *options.only], cwd=options.addon).returncode)
