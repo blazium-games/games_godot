@@ -1,5 +1,7 @@
 #include "launcher.h"
 
+#include "crash.h"
+
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/json.hpp>
@@ -121,6 +123,7 @@ struct BlaziumOwnership {
 	F(const char *, BlaziumAPI_GetSteamId, ()) \
 	F(const char *, BlaziumAPI_GetSteamExpires, ()) \
 	F(const char *, BlaziumAPI_SetUserDir, (const char *)) \
+	F(const char *, BlaziumAPI_HoldSavedBugReports, (int32_t)) \
 	F(int, blazium_ownership_verify, (const char *, const char *, const char *, const char *, int64_t, BlaziumOwnership *)) \
 	F(const char *, BlaziumGameServer_SetStat, (const char *, const char *, const char *, int64_t))
 
@@ -271,6 +274,10 @@ Dictionary BlaziumLauncher::init() {
 	}
 	if (mode == MODE_SERVER) {
 		return _error("server_mode", "This process is a dedicated server.");
+	}
+	if (mode == MODE_NONE && api.BlaziumAPI_HoldSavedBugReports) {
+		// Before the start, because the library sends waiting reports there. It remembers the last value, so it needs the 0 too.
+		api.BlaziumAPI_HoldSavedBugReports(is_restricted_session() ? 1 : 0);
 	}
 	char message[1024] = {};
 	const int result = mode == MODE_CLIENT ? 0 : api.BlaziumAPI_InitFlat(message);
@@ -499,6 +506,9 @@ Dictionary BlaziumLauncher::report_bug(const String &p_message, const String &p_
 }
 
 Dictionary BlaziumLauncher::save_bug_report(const String &p_message, const String &p_client_version, const String &p_os_name, const String &p_arch, const String &p_log_text, const String &p_build_id, const String &p_screenshot_path) {
+	if (mode == MODE_CLIENT && is_restricted_session()) {
+		return _error("restricted", "A session of a school or a child keeps no bug reports.");
+	}
 	CALL(MODE_CLIENT, BlaziumAPI_SaveBugReport, UTF8(p_message), UTF8(p_client_version), UTF8(p_os_name), UTF8(p_arch), UTF8(p_log_text), UTF8(p_build_id), UTF8(p_screenshot_path));
 }
 

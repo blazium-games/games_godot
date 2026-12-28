@@ -4,11 +4,11 @@
 		"sha256": "f729ba9af45fc9871d72c540e2a63fd95745bdbd7546438ca5f19fbf570c5ef0"
 	},
 	"sdk_windows": {
-		"url": "https://github.com/blazium-games/games_sdk/releases/download/sdk-v2.4.13/redistributable-win64.zip",
-		"sha256": "6c5e752bb272b3ed21c51e831a65a46c298bec9264cf81e1f615f524146c0b1c"
+		"url": "https://github.com/blazium-games/games_sdk/releases/download/sdk-v2.4.16/redistributable-win64.zip",
+		"sha256": "4e43dd63b43c8c7d03b878e9160bff17b9c2c607fec7b202e412d618eb499b95"
 	},
 	"sdk_linux": {
-		"url": "https://github.com/blazium-games/games_sdk/releases/download/sdk-v2.4.13/redistributable-linux64.zip",
-		"sha256": "d8dca5d7aa2b457dccc1dc1a60f9f40112163c032e2aa0e8b90fb9923413099c"
+		"url": "https://github.com/blazium-games/games_sdk/releases/download/sdk-v2.4.16/redistributable-linux64.zip",
+		"sha256": "212dff2e3ea6e9062441c7d844253fab01bf26aed2a685fc3609d7a7ab796fdc"
 	}
 }

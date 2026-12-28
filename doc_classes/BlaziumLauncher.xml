@@ -232,6 +232,7 @@
 			<return type="Dictionary" />
 			<description>
 				Connects to the Blazium launcher, or starts the standalone mode of [code]game.blaze[/code]. Returns [code]ok[/code] and, when it is [code]false[/code], [code]code[/code] and [code]error[/code].
+				In a school project or a session of a child, bug reports that wait from an earlier session stay on the device. They are sent in a later normal session. An SDK library older than 2.4.15 does not have this and sends them.
 			</description>
 		</method>
 		<method name="init_server">
@@ -388,6 +389,7 @@
 			<param index="6" name="screenshot_path" type="String" default="&quot;&quot;" />
 			<description>
 				Keeps a report that [method report_bug] could not send. Only for a game that runs without the launcher.
+				In a school project or a session of a child it keeps nothing and returns the code [code]restricted[/code]. [method report_bug] still sends there.
 			</description>
 		</method>
 		<method name="screen">
