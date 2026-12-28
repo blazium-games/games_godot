@@ -123,6 +123,8 @@ def main():
     shell("settings put global hide_error_dialogs 1; svc power stayon true; input keyevent 82")
     adb("uninstall", PACKAGE, check=False)
     adb("install", str(apk))
+    # Android tells its parts later that the game is new, and ends the game then. A device that has just started is slow with it.
+    shell("timeout 150 am wait-for-broadcast-idle", check=False)
     server = ThreadingHTTPServer(("127.0.0.1", options.port), tests.Service)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 

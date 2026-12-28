@@ -26,7 +26,7 @@ One library serves all of them. Every change is tested with games that the offic
 
 Each [release](https://github.com/blazium-games/games_godot/releases) has two:
 
-- **`blazium_games_godot-<version>.zip`**: this extension together with the [Blazium Games addon](https://github.com/blazium-games/games_plugin). The addon has sign-in, lobbies, analytics, script errors, bug reports, remote config and a ready consent window. Take this one for a new project. In the ZIP the addon has small changes for Godot 4.1 and 4.2.
+- **`blazium_games_godot-<version>.zip`**: this extension together with the [Blazium Games addon](https://github.com/blazium-games/games_plugin). The addon has sign-in, lobbies, analytics, script errors, bug reports, remote config and a ready consent window. Take this one for a new project.
 - **`blazium_games_native-<version>.zip`**: only this extension. Take it when you have the addon already, or need only crash reports.
 
 The extension does not replace the addon. It lies in its own folder, `addons/blazium_games_native`, and changes nothing in a project that uses the addon.
@@ -74,10 +74,10 @@ if crash:
 
 Nothing is saved or sent before the player said yes. After a no, the waiting reports are deleted.
 
-- The minidump: the call stacks and registers of all threads, the names of the loaded libraries, and small pieces of memory around the stacks.
+- The minidump: the call stacks and registers of all threads, the names of the loaded libraries, and small pieces of memory around the stacks. Turn it off with `include_dump`; the dump then stays on the device until the report is sent, and the report has no call stack.
 - The game's name, version, build ID and channel, the Godot version, the system, and the time of the crash.
 - The last 64 KiB of the log. Turn it off with `include_log`.
-- The language, the names of the processor, graphics card and driver, the window's size and whether it was in front. Turn it off with `include_system_info`.
+- The names of the processor, graphics card and driver. Turn it off with `include_system_info`.
 - Only when you turn on `capture_context`: the scene, frame rate, memory use, and the steps and tags that you set with `add_breadcrumb()` and `set_tag()`.
 
 User names, computer names, home folders, email and network addresses, and keys are removed from the log and from your texts before sending. The minidump is not changed, so a path inside it can contain a user name. Tell your players about crash reports in your privacy policy.
@@ -90,6 +90,7 @@ All are under `blazium/crash/` in the project settings.
 | --- | --- | --- |
 | `enabled` | on | |
 | `send` | At the Next Start | **With the Crash Window** opens the [Blazium crash window](https://github.com/blazium-games/blazium_crash_reporter) when its program `crash_reporter` lies beside the game. **Only When the Game Asks** leaves it to `send_report()` and `send_pending()`. |
+| `include_dump` | on | Without it, reports never use the crash window. |
 | `include_log`, `log_kb` | on, 64 | |
 | `include_system_info` | on | |
 | `capture_context` | off | |
