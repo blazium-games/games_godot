@@ -127,9 +127,10 @@ def check_report(build, kind="crash", in_library=True):
     assert "Written by" in log and "someone@example.com" not in log, log
     dump = Minidump(Service.files[build, "dump"])
     names = [name for _, _, name in dump.modules]
-    assert any("blazium_games_native" in name for name in names), names
+    library = "game" if IOS else "blazium_games_native"  # On iOS it is a part of the app.
+    assert any(library in name for name in names), names
     if in_library:
-        assert "blazium_games_native" in (dump.module_at(dump.pc) or ""), (hex(dump.pc or 0), names)
+        assert library in (dump.module_at(dump.pc) or ""), (hex(dump.pc or 0), names)
         assert dump.crash_thread in dump.threads
     return report, dump
 
