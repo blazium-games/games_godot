@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- The ZIP with the addon has version 1.16.0 of the addon. Lobbies work in a browser, and a browser game no longer needs the autoload `BlaziumBridge`.
+- **Check this before you update a browser game without that autoload.** Calls that failed with `NO_HOST` before now take effect. `unlock_achievement`, `set_stat`, `set_presence` and `transfer_item` write to the account of the signed-in player, `start_login()` opens the sign-in window, `logout()` signs the player out of the play page, and `report_bug` sends the report. The [notes of the addon](https://github.com/blazium-games/games_plugin/releases/tag/v1.16.0) have the full list.
+- The extension itself did not change.
+
 ## 0.2.1
 
 - In a school project or a session of a child, bug reports that wait from an earlier session stay on the device, and `BlaziumLauncher.save_bug_report()` keeps no new ones. The SDK library has version 2.4.16.
