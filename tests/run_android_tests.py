@@ -52,8 +52,13 @@ class Game(tests.Game):
               f"chown -R {owner}:{owner} {FILES} && restorecon -R {FILES}")
         adb("logcat", "-c", check=False)
         activity = shell(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {PACKAGE}").split()[-1]
-        started = shell(f"am start -W -n {activity}")
-        end = time.monotonic() + 90
+        end = time.monotonic() + 120
+        started = ""
+        # The game removes its steps when it begins. A device that has just started can end it before that.
+        while time.monotonic() < end and "steps.txt" in shell(f"ls {FILES}"):
+            if not shell(f"pidof {PACKAGE}", check=False).strip():
+                started += shell(f"am start -W -n {activity}")
+            time.sleep(0.5)
         while time.monotonic() < end and shell(f"pidof {PACKAGE}", check=False).strip():
             time.sleep(0.3)
         ended = not shell(f"pidof {PACKAGE}", check=False).strip()
