@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- In a school project or a session of a child, bug reports that wait from an earlier session stay on the device, and `BlaziumLauncher.save_bug_report()` keeps no new ones. The SDK library has version 2.4.16.
+
 ## 0.2.0
 
 - `BlaziumCrash` also works on iOS, with Godot 4.2 and newer. It saves a minidump when the game crashes on an iPhone or iPad and sends the report at the next start, after the player agreed.

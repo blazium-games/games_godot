@@ -43,6 +43,14 @@ static const int FREEZE_MS = 5000;
 
 BlaziumCrash *BlaziumCrash::singleton = nullptr;
 
+bool is_restricted_session() {
+	OS *os = OS::get_singleton();
+	const PackedStringArray arguments = os->get_cmdline_args();
+	return bool(ProjectSettings::get_singleton()->get_setting("application/analytics/school_project", false)) ||
+			arguments.has("--school-project") || arguments.has("--child-session") ||
+			os->get_environment("BLAZIUM_SCHOOL_PROJECT") == "1" || os->get_environment("BLAZIUM_CHILD_SESSION") == "1";
+}
+
 BlaziumCrash::BlaziumCrash() {
 	singleton = this;
 }
@@ -220,10 +228,7 @@ void BlaziumCrash::_update() {
 	directory = os->get_user_data_dir().path_join("crashes");
 	capture_context = _setting("blazium/crash/capture_context");
 
-	const PackedStringArray arguments = os->get_cmdline_args();
-	restricted = bool(ProjectSettings::get_singleton()->get_setting("application/analytics/school_project", false)) ||
-			arguments.has("--school-project") || arguments.has("--child-session") ||
-			os->get_environment("BLAZIUM_SCHOOL_PROJECT") == "1" || os->get_environment("BLAZIUM_CHILD_SESSION") == "1";
+	restricted = is_restricted_session();
 	_read_consent();
 
 	if (!bool(_setting("blazium/crash/enabled")) || !is_safe_endpoint(endpoint)) {

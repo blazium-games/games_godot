@@ -54,7 +54,7 @@ func _ready() -> void:
 				while Time.get_ticks_msec() < end and result.sent.is_empty() and result.failed.is_empty():
 					await get_tree().process_frame
 			"launcher":
-				result.launcher = {"available": BlaziumLauncher.is_available(), "init": BlaziumLauncher.init(), "token": BlaziumLauncher.request_token("sapi")}
+				result.launcher = {"available": BlaziumLauncher.is_available(), "init": BlaziumLauncher.init(), "token": BlaziumLauncher.request_token("sapi"), "saved": BlaziumLauncher.save_bug_report("A bug")}
 			"server":
 				var server := BlaziumGameServer.new()
 				server.api = str(ProjectSettings.get_setting("blazium/crash/endpoint")).trim_suffix("/public/crashes")

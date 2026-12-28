@@ -12,6 +12,9 @@
 
 // Saves a report when the game crashes and sends it to Blazium Games at the next start.
 // Nothing is saved or sent before the player said yes to crash reports.
+// A project for a school, or a session of a child. It sends nothing in the background.
+bool is_restricted_session();
+
 class BlaziumCrash : public godot::Object {
 	GDCLASS(BlaziumCrash, godot::Object)
 

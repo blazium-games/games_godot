@@ -282,6 +282,43 @@ def test_launcher(game):
     equal(result["token"]["code"], "not_started", "the token before init")
 
 
+def test_waiting_bug_reports(game):
+    # A stand-in for the SDK library writes down what the extension calls. It does not run on macOS and ARM.
+    if ANDROID or IOS or system() not in ("windows", "linux.x86_64"):
+        return
+    folder = game.home / "game"
+    shutil.copytree(game.program.parent, folder)
+    game.program = folder / game.program.name
+    code = (ROOT / "src/launcher.cpp").read_text(encoding="utf-8")
+    names = re.findall(r"F\([^,]+, (\w+),", code[code.index("define REQUIRED_FUNCTIONS") : code.index("define OPTIONAL_FUNCTIONS")])
+
+    def calls(*engine_arguments, new=True):
+        source = game.home / "stand_in.c"
+        source.write_text("""#include <stdio.h>
+#ifdef _WIN32
+#define CALL __declspec(dllexport)
+#else
+#define CALL __attribute__((visibility("default")))
+#endif
+static void note(const char *text) { FILE *file = fopen("calls.txt", "a"); fputs(text, file); fclose(file); }
+CALL int BlaziumAPI_InitFlat(char *message) { note("init "); return 0; }
+CALL const char *BlaziumAPI_SaveBugReport() { note("save "); return "{\\"ok\\": true}"; }
+""" + ('CALL const char *BlaziumAPI_HoldSavedBugReports(int hold) { note(hold ? "hold=1 " : "hold=0 "); return "{}"; }\n' if new else "")
+            + "".join(f"CALL const char *{name}() {{ return 0; }}\n" for name in names if name != "BlaziumAPI_InitFlat"))
+        library = folder / ("blazium_api64.dll" if system() == "windows" else "libblazium_api.so")
+        library.unlink(missing_ok=True)
+        subprocess.run(["gcc", "-shared", "-fPIC", "-o", library.name, str(source.resolve())], cwd=folder, check=True)
+        (folder / "calls.txt").unlink(missing_ok=True)
+        result = game.run("launcher=1", engine_arguments=engine_arguments)["launcher"]
+        equal(result["init"], {"ok": True}, "init with the stand-in")
+        return (folder / "calls.txt").read_text().split(), result["saved"].get("code")
+
+    equal(calls("--school-project"), (["hold=1", "init"], "restricted"), "a school project")
+    equal(calls("--child-session"), (["hold=1", "init"], "restricted"), "a session of a child")
+    equal(calls(), (["hold=0", "init", "save"], None), "a normal session")
+    equal(calls("--school-project", new=False), (["init"], "restricted"), "an older library")
+
+
 def export(godot, folder, preset=None, name=None):
     project = folder / "project"
     shutil.copytree(ROOT / "tests/project", project, ignore=shutil.ignore_patterns(".godot", "addons"))
