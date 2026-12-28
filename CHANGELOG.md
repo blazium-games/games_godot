@@ -4,7 +4,6 @@
 
 - The ZIP with the addon has version 1.14.0 of the addon.
 - A player who agreed to crash reports in a window of the addon that named no crash dump is asked again before the extension sends one.
-- The library for Windows is signed.
 
 ## 0.1.1
 
