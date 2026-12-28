@@ -251,7 +251,8 @@ void BlaziumCrash::_update() {
 
 void BlaziumCrash::_start_capture() {
 	if (!capturing) {
-		if (DirAccess::make_dir_recursive_absolute(directory) != OK) {
+		// In Godot 4.1 on Android, a folder that is there already is an error.
+		if (!DirAccess::dir_exists_absolute(directory) && DirAccess::make_dir_recursive_absolute(directory) != OK) {
 			UtilityFunctions::push_warning("BlaziumCrash cannot make the folder for crash reports: ", directory);
 			status = STATUS_OFF;
 			return;

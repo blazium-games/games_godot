@@ -137,7 +137,7 @@ def check_report(build, kind="crash", in_library=True):
 def crash_and_send(game, build, kind, in_library=True):
     game.run(f"build={build}", "consent=yes", "details=1", f"crash={kind}", crash=True)
     game.crash_output = game.output
-    equal(len(game.saved()), 1, "the number of saved dumps")
+    assert len(game.saved()) == 1, f"{len(game.saved())} dumps are saved, not 1\n{game.output}"
     assert build not in Service.reports, "the report was sent during the crash"
     result = game.run(f"build={build}", "until_sent=1")
     equal(result["status"], ACTIVE, "status")
