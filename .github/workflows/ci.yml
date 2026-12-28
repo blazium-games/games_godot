@@ -88,6 +88,7 @@ jobs:
       tests: ${{ steps.list.outputs.tests }}
       linux: ${{ steps.list.outputs.linux }}
       phones: ${{ steps.list.outputs.phones }}
+      iphones: ${{ steps.list.outputs.iphones }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -100,6 +101,8 @@ jobs:
           pins = json.load(open("tools/godot.json"))
           print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems if system in runners]))
           print("phones=" + json.dumps([version for version, systems in pins.items() if "android" in systems]))
+          # Godot 4.1 cannot load a library that is a part of an iOS app.
+          print("iphones=" + json.dumps([version for version, systems in pins.items() if "ios" in systems and not version.startswith("4.1")]))
           print("linux=" + json.dumps([version for version, systems in pins.items() if "linux.x86_64" in systems]))
           END
 
@@ -161,9 +164,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        godot: ${{ fromJSON(needs.versions.outputs.phones) }}
-    # Godot's library for the simulator is only for Intel, but the editor of 4.8 is only for Apple silicon.
-    runs-on: ${{ startsWith(matrix.godot, '4.8') && 'macos-latest' || 'macos-15-intel' }}
+        godot: ${{ fromJSON(needs.versions.outputs.iphones) }}
+    # Apple silicon with Rosetta: Godot's library for the simulator is only for Intel, and the editor of 4.8 only for Apple silicon.
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- `BlaziumCrash` also works on iOS. It saves a minidump when the game crashes on an iPhone or iPad and sends the report at the next start, after the player agreed.
+- `BlaziumCrash` also works on iOS, with Godot 4.2 and newer. It saves a minidump when the game crashes on an iPhone or iPad and sends the report at the next start, after the player agreed.
 - A crash report on macOS and iOS stays complete when the system does not let the library read one of the threads, for example under Rosetta.
 
 ## 0.1.2

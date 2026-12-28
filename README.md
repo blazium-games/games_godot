@@ -4,7 +4,7 @@ The [Blazium Games](https://blazium.games) SDK for games made with standard [God
 
 [All features, compared with the plugins for Unity, Unreal and Defold](docs/FEATURES.md)
 
-| | Windows x86_64 | Linux x86_64 | Linux arm64 | macOS | Android | iOS |
+| | Windows x86_64 | Linux x86_64 | Linux arm64 | macOS | Android | iOS (Godot 4.2+) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Crashes, on every thread | yes | yes | yes | yes | yes | yes |
 | Frozen games | yes | yes | yes | no | no | no |
@@ -16,10 +16,11 @@ On Linux it needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12). On Android it h
 
 ## Which versions of Godot?
 
-One library serves all of them. Every change is tested with games that the official Godot exported, with its release and its debug template: the newest release of each version from 4.1 to 4.8 on every system of the table (macOS on Apple silicon), and every other release from 4.1 on with Linux x86_64. That is each of the 22 releases. The newest release of each version is also tested in an Android emulator and in the iPhone simulator. No test ran on a real phone yet, so try a crash on yours before you publish. Godot 4.1 has no official build for Linux arm64.
+One library serves all of them. Every change is tested with games that the official Godot exported, with its release and its debug template: the newest release of each version from 4.1 to 4.8 on every system of the table (macOS on Apple silicon), and every other release from 4.1 on with Linux x86_64. That is each of the 22 releases. The newest release of each version is also tested in an Android emulator, and from 4.2 on in the iPhone simulator. No test ran on a real phone yet, so try a crash on yours before you publish. Godot 4.1 has no official build for Linux arm64.
 
 - **Godot 4.0 does not work.** Godot changed the interface for extensions in 4.1, and 4.0 cannot load an extension that is made for the new one.
 - **Godot 3 does not work.** It has another system (GDNative) and another script language version.
+- **On iOS the extension needs Godot 4.2 or newer.** Godot 4.1 cannot load a library that is a part of an iOS app, so an iOS game made with it can only use the addon.
 - **In Godot 4.1 and 4.2** the addon does not keep a player signed in after the game ends, because these versions cannot reach the password store of the system. The player signs in again. The help pages of `BlaziumCrash` and `BlaziumLauncher` are missing in the editor too.
 
 ## Which package do I need?
