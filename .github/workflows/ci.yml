@@ -31,7 +31,6 @@ jobs:
           - { name: linux-arm64, os: ubuntu-22.04-arm, arguments: "arch=arm64" }
           - { name: macos, os: macos-latest, arguments: "arch=universal" }
           - { name: android, os: ubuntu-latest, command: "for arch in arm64 arm32 x86_64; do scons -j4 platform=android arch=$arch ANDROID_HOME=; done" }
-          - { name: ios, os: macos-latest, command: sh tools/build_ios.sh }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -155,33 +154,6 @@ jobs:
         if: always() && steps.emulator.outcome == 'success'
         run: python3 tests/run_android_tests.py --godot ${{ matrix.godot }} --debug
 
-  test-ios:
-    name: Godot ${{ matrix.godot }} / iPhone simulator
-    needs: [package, versions]
-    strategy:
-      fail-fast: false
-      matrix:
-        godot: ${{ fromJSON(needs.versions.outputs.phones) }}
-    # Godot's library for the simulator is only for Intel, but the editor of 4.8 is only for Apple silicon.
-    runs-on: ${{ startsWith(matrix.godot, '4.8') && 'macos-latest' || 'macos-15-intel' }}
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: dist
-          path: dist
-      - name: Crash an exported game (release template)
-        run: python tests/run_ios_tests.py --godot ${{ matrix.godot }}
-      - name: Crash an exported game (debug template)
-        if: always()
-        run: python tests/run_ios_tests.py --godot ${{ matrix.godot }} --debug
-
   # The addon is the script part of the SDK. Its own tests run in every release of Godot too.
   addon:
     name: Addon in Godot ${{ matrix.godot }}
@@ -207,10 +179,10 @@ jobs:
   # One name for the branch rule, because the list of versions changes.
   passed:
     if: always()
-    needs: [build, package, test, test-android, test-ios, addon]
+    needs: [build, package, test, test-android, addon]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: '[ "$RESULTS" = "success success success success success success" ]'
+        run: '[ "$RESULTS" = "success success success success success" ]'

@@ -57,7 +57,7 @@ class Game(tests.Game):
         # The game removes its steps when it begins. A device that has just started can end it before that.
         while time.monotonic() < end and "steps.txt" in shell(f"ls {FILES}"):
             if not shell(f"pidof {PACKAGE}", check=False).strip():
-                started += shell(f"am start -W -n {activity}")
+                started += shell(f"am start -n {activity}")
             time.sleep(0.5)
         while time.monotonic() < end and shell(f"pidof {PACKAGE}", check=False).strip():
             time.sleep(0.3)
