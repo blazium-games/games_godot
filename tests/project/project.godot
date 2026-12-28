@@ -16,6 +16,10 @@ crash/endpoint="http://127.0.0.1:18473/api/v1/public/crashes"
 crash/capture_context=true
 crash/detect_freezes=true
 
+[debug]
+
+file_logging/enable_file_logging=true
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

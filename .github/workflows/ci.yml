@@ -95,7 +95,7 @@ jobs:
           import json
           runners = {"windows": "windows-latest", "linux.x86_64": "ubuntu-latest", "linux.arm64": "ubuntu-24.04-arm", "macos": "macos-latest"}
           pins = json.load(open("tools/godot.json"))
-          print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems]))
+          print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems if system in runners]))
           print("linux=" + json.dumps([version for version, systems in pins.items() if "linux.x86_64" in systems]))
           END
 

@@ -49,3 +49,4 @@ BREAKPAD = {
         "common/linux/breakpad_getcontext.S",
     ],
 }
+BREAKPAD["android"] = BREAKPAD["linux"]

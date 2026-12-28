@@ -9,7 +9,10 @@ func _ready() -> void:
 	BlaziumCrash.report_failed.connect(func(id: String, message: String, code: int): result.failed.append([id, message, code]))
 	BlaziumCrash.freeze_report_ready.connect(func(id: String): result.freezes.append(id))
 	print("Written by someone@example.com")
-	for argument in OS.get_cmdline_user_args():
+	var steps := OS.get_cmdline_user_args()
+	if OS.get_name() == "Android":
+		steps = FileAccess.get_file_as_string("user://steps.txt").split("\n", false)
+	for argument in steps:
 		var value := argument.get_slice("=", 1)
 		match argument.get_slice("=", 0):
 			"build":

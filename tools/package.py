@@ -24,6 +24,7 @@ LIBRARIES = {
     "linux": ["bin/linux/libblazium_games_native.x86_64.so"],
     "linux-arm64": ["bin/linux/libblazium_games_native.arm64.so"],
     "macos": ["bin/macos/libblazium_games_native.dylib"],
+    "android": [f"bin/android/libblazium_games_native.{arch}.so" for arch in ("arm64", "arm32", "x86_64")],
 }
 SDK = {"windows": ("sdk_windows", "blazium_api64.dll"), "linux": ("sdk_linux", "libblazium_api.so")}
 SYMBOLS = (".pdb", ".debug", ".dSYM")

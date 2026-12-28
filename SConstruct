@@ -52,6 +52,12 @@ if platform == "windows":
 elif platform == "linux":
     env.Append(LIBS=["pthread", "dl"], LINKFLAGS=["-Wl,--build-id"])
     env.Append(CCFLAGS=["-Wall"])
+elif platform == "android":
+    # The C++ runtime is linked in. The name inside the library tells a report which file of the
+    # APK it is, and new devices load only libraries that fit memory pages of 16 KB.
+    env.Append(LIBS=["dl", "log"], LINKFLAGS=["-static-libstdc++", "-Wl,--build-id", "-Wl,-z,max-page-size=16384"])
+    env.Append(LINKFLAGS=["-Wl,-soname,libblazium_games_native." + env["arch"] + ".so"])
+    env.Append(CCFLAGS=["-Wall"], ASPPFLAGS=[flag for flag in env["LINKFLAGS"] if str(flag).startswith("--target=")])
 else:
     env.Append(CCFLAGS=["-Wall"])
     env.Append(LINKFLAGS=["-framework", "CoreFoundation", "-framework", "CoreServices", "-framework", "Foundation"])
