@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build / ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows, os: windows-latest, arguments: "arch=x86_64" }
+          # An old system, so that the library also runs on other old systems.
+          - { name: linux, os: ubuntu-22.04, arguments: "arch=x86_64" }
+          - { name: linux-arm64, os: ubuntu-22.04-arm, arguments: "arch=arm64" }
+          - { name: macos, os: macos-latest, arguments: "arch=universal" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - run: pip install scons==4.11.1
+      - run: scons -j4 ${{ matrix.arguments }}
+      - if: runner.os != 'Windows'
+        run: sh tools/split_symbols.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: library-${{ matrix.name }}
+          path: |
+            addons/blazium_games_native/bin
+            !**/*.exp
+            !**/*.lib
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: library-*
+          path: addons/blazium_games_native/bin
+          merge-multiple: true
+      - name: Make the ZIP files
+        env:
+          TAG: ${{ inputs.tag }}
+        run: python3 tools/package.py ${TAG:+--tag "$TAG"}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    name: Godot ${{ matrix.godot }} / ${{ matrix.os }}
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        godot: ["4.3", "4.8"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: dist
+          path: dist
+      - name: Crash an exported game (release template)
+        run: python tests/run_tests.py --godot ${{ matrix.godot }}
+      - name: Crash an exported game (debug template)
+        if: always()
+        run: python tests/run_tests.py --godot ${{ matrix.godot }} --debug

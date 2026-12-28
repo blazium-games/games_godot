@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BlaziumCrash" inherits="Object" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Saves a report when the game crashes and sends it to Blazium Games.
+	</brief_description>
+	<description>
+		This singleton saves a minidump when the game crashes and sends it at the next start. Nothing is saved or sent before the player agrees to crash reports, either with [method set_consent] or in the consent window of the Blazium Games addon.
+		Set [code]blazium/game/game_uid[/code] in the project settings, export the game and call [method induce_crash] to try it. It is off in the editor and in a game that the editor plays.
+		In Blazium Engine this class does nothing, because the engine reports crashes by itself. [method get_status] is then [constant STATUS_ENGINE].
+	</description>
+	<tutorials>
+		<link title="Guide">https://github.com/blazium-games/games_godot</link>
+	</tutorials>
+	<methods>
+		<method name="add_breadcrumb">
+			<return type="void" />
+			<param index="0" name="message" type="String" />
+			<description>
+				Adds a short step to the last 50 steps before a crash, for example [code]"Boss fight started"[/code]. Works only when [code]blazium/crash/capture_context[/code] is on. Do not put player names or chat into it.
+			</description>
+		</method>
+		<method name="cancel_sending">
+			<return type="void" />
+			<description>
+				Stops sending. The reports stay on the device.
+			</description>
+		</method>
+		<method name="clear_reports">
+			<return type="void" />
+			<description>
+				Deletes all waiting reports.
+			</description>
+		</method>
+		<method name="configure">
+			<return type="int" enum="Error" />
+			<param index="0" name="game_uid" type="String" />
+			<param index="1" name="build_id" type="String" default="&quot;&quot;" />
+			<description>
+				Sets the game UID and the build ID in code instead of in the project settings. An empty text uses the project settings again.
+			</description>
+		</method>
+		<method name="discard_report">
+			<return type="int" enum="Error" />
+			<param index="0" name="id" type="String" />
+			<description>
+				Deletes one waiting report.
+			</description>
+		</method>
+		<method name="get_build_id" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the build ID that new reports get. It comes from the file [code].blazium-build.yml[/code] beside the game, the project settings or the game's version.
+			</description>
+		</method>
+		<method name="get_freeze_reports" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Returns the waiting reports about a frozen game. They are never sent by themselves. See [signal freeze_report_ready].
+			</description>
+		</method>
+		<method name="get_game_uid" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the game UID that new reports get.
+			</description>
+		</method>
+		<method name="get_pending_reports" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Returns the waiting reports, the newest first. Each is a [Dictionary] with [code]id[/code], [code]path[/code], [code]kind[/code] ([code]"crash"[/code] or [code]"hang"[/code]), [code]state[/code], [code]reason[/code] and [code]report[/code], the details that are sent.
+			</description>
+		</method>
+		<method name="get_status" qualifiers="const">
+			<return type="int" enum="BlaziumCrash.Status" />
+			<description>
+				Returns if crashes are saved now, and why not.
+			</description>
+		</method>
+		<method name="has_consent" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the player agreed to crash reports.
+			</description>
+		</method>
+		<method name="induce_crash">
+			<return type="void" />
+			<param index="0" name="kind" type="int" enum="BlaziumCrash.CrashKind" default="0" />
+			<description>
+				Crashes the game to test the setup. Unsaved data is lost.
+			</description>
+		</method>
+		<method name="is_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when a crash is saved now.
+			</description>
+		</method>
+		<method name="is_sending" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while a report is being sent.
+			</description>
+		</method>
+		<method name="open_crash_window">
+			<return type="int" enum="Error" />
+			<param index="0" name="id" type="String" />
+			<description>
+				Opens the Blazium crash window with this report, when its program lies beside the game. There the player can read the report, add a comment and send it.
+			</description>
+		</method>
+		<method name="reload_consent">
+			<return type="void" />
+			<description>
+				Reads the player's answers again. This also happens by itself once a second.
+			</description>
+		</method>
+		<method name="send_pending">
+			<return type="int" enum="Error" />
+			<description>
+				Sends all waiting crash reports, one after the other. Reports about a frozen game are left out.
+			</description>
+		</method>
+		<method name="send_report">
+			<return type="int" enum="Error" />
+			<param index="0" name="id" type="String" />
+			<description>
+				Sends one report. The answer comes with [signal report_sent] or [signal report_failed].
+			</description>
+		</method>
+		<method name="set_consent">
+			<return type="int" enum="Error" />
+			<param index="0" name="accepted" type="bool" />
+			<description>
+				Saves the player's answer about crash reports. With [code]false[/code] nothing is saved from now on, and the waiting reports are deleted.
+				A game with the Blazium Games addon uses [code]BlaziumGames.set_consent()[/code] instead. Both write the same file. On a dedicated server the operator decides, so the server's own script can call this.
+			</description>
+		</method>
+		<method name="set_player_ids">
+			<return type="void" />
+			<param index="0" name="install_id" type="String" />
+			<param index="1" name="play_session_id" type="String" />
+			<description>
+				Connects new crash reports with the install and the play session of the analytics. They are only used when the player agreed to usage data in a consent window that names play sessions.
+			</description>
+		</method>
+		<method name="set_run_file">
+			<return type="void" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Names a file that marks an open run. A saved crash deletes it, so that the next start does not count the same end a second time.
+			</description>
+		</method>
+		<method name="set_tag">
+			<return type="void" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="value" type="String" />
+			<description>
+				Sets a short fact about the game, for example [code]"level"[/code]. Up to 24. An empty value removes it. Works only when [code]blazium/crash/capture_context[/code] is on.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="freeze_report_ready">
+			<param index="0" name="id" type="String" />
+			<description>
+				The game froze in an earlier run and a report waits. Ask the player, then call [method send_report] or [method discard_report]. Connect this in the first frame.
+			</description>
+		</signal>
+		<signal name="report_failed">
+			<param index="0" name="id" type="String" />
+			<param index="1" name="message" type="String" />
+			<param index="2" name="code" type="int" />
+			<description>
+				The report was not sent and stays on the device. [param code] is the HTTP status, or 0.
+			</description>
+		</signal>
+		<signal name="report_sent">
+			<param index="0" name="id" type="String" />
+			<param index="1" name="support_code" type="String" />
+			<description>
+				The report has arrived, and its files are deleted from the device. The player can give [param support_code] to the game's support. It can be empty.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="STATUS_OFF" value="0" enum="Status">
+			Turned off in the project settings.
+		</constant>
+		<constant name="STATUS_EDITOR" value="1" enum="Status">
+			The editor or a game that the editor plays. Export the game to test it.
+		</constant>
+		<constant name="STATUS_NOT_SET_UP" value="2" enum="Status">
+			[code]blazium/game/game_uid[/code] is empty or no UUID.
+		</constant>
+		<constant name="STATUS_NO_CONSENT" value="3" enum="Status">
+			The player did not agree to crash reports.
+		</constant>
+		<constant name="STATUS_ENGINE" value="4" enum="Status">
+			Blazium Engine reports crashes by itself.
+		</constant>
+		<constant name="STATUS_ACTIVE" value="5" enum="Status">
+			A crash is saved.
+		</constant>
+		<constant name="SEND_AT_NEXT_START" value="0" enum="SendMode">
+			Reports are sent when the game starts the next time.
+		</constant>
+		<constant name="SEND_WITH_CRASH_WINDOW" value="1" enum="SendMode">
+			The Blazium crash window opens and the player sends the report there. Without its program, reports are sent at the next start.
+		</constant>
+		<constant name="SEND_WHEN_ASKED" value="2" enum="SendMode">
+			Reports are sent only when the game calls [method send_report] or [method send_pending].
+		</constant>
+		<constant name="CRASH_MAIN_THREAD" value="0" enum="CrashKind">
+			Writes to a wrong address on the main thread.
+		</constant>
+		<constant name="CRASH_OTHER_THREAD" value="1" enum="CrashKind">
+			Writes to a wrong address on another thread.
+		</constant>
+		<constant name="CRASH_ABORT" value="2" enum="CrashKind">
+			Calls [code]abort()[/code].
+		</constant>
+		<constant name="CRASH_ENGINE_ABORT" value="3" enum="CrashKind">
+			Calls the [code]abort()[/code] that Godot itself uses. Only on Windows is it another one.
+		</constant>
+	</constants>
+</class>

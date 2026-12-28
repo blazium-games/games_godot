@@ -1,0 +1,12 @@
+/build/
+/gen/
+/dist/
+/addons/blazium_games_native/bin/
+/tests/project/.godot/
+/tests/project/addons/
+.sconsign*
+*.obj
+*.o
+*.os
+*.pdb
+__pycache__/

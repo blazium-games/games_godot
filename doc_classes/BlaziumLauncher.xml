@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BlaziumLauncher" inherits="Object" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Connects the game with the Blazium launcher and with dedicated servers.
+	</brief_description>
+	<description>
+		This singleton uses the library of the Blazium SDK, [code]blazium_api64.dll[/code] or [code]libblazium_api.so[/code]. It exists for Windows and Linux on x86_64. Without it each call answers with an error and [method is_available] is [code]false[/code].
+		Calls that return a [Dictionary] have [code]ok[/code] in it. When that is [code]false[/code], [code]code[/code] and [code]error[/code] say why.
+	</description>
+	<tutorials>
+		<link title="Blazium Games SDK">https://github.com/blazium-games/games_sdk</link>
+	</tutorials>
+	<methods>
+		<method name="cancel_login">
+			<return type="Dictionary" />
+			<description>
+				Ends a sign-in that [method start_login] started.
+			</description>
+		</method>
+		<method name="forget_tokens">
+			<return type="void" />
+			<description>
+				Drops all tokens, so that the next [method request_token] gets a new one. Call it after an answer with the code 401.
+			</description>
+		</method>
+		<method name="get_avatar_url" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the address of the player's picture.
+			</description>
+		</method>
+		<method name="get_display_name" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the name that other players see.
+			</description>
+		</method>
+		<method name="get_game_uid" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the game UID that the launcher started.
+			</description>
+		</method>
+		<method name="get_login_state">
+			<return type="Dictionary" />
+			<description>
+				Returns [code]state[/code] and, while it waits, [code]login_url[/code] and [code]user_code[/code] to show to the player. Ask about twice a second after [method start_login].
+			</description>
+		</method>
+		<method name="get_ownership">
+			<return type="Dictionary" />
+			<param index="0" name="edition" type="String" default="&quot;&quot;" />
+			<param index="1" name="listing_uid" type="String" default="&quot;&quot;" />
+			<description>
+				Asks if the player owns the game, an edition or a DLC.
+			</description>
+		</method>
+		<method name="get_patch_notices">
+			<return type="Dictionary" />
+			<description>
+				Returns the patch notes that the player has not seen.
+			</description>
+		</method>
+		<method name="get_progress">
+			<return type="Dictionary" />
+			<description>
+				Returns the player's achievements and stats.
+			</description>
+		</method>
+		<method name="get_server_id" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the ID of this dedicated server.
+			</description>
+		</method>
+		<method name="get_user_uid" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the player's user ID. Never trust it on a server. Use [method server_verify_player] there.
+			</description>
+		</method>
+		<method name="get_username" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the player's account name.
+			</description>
+		</method>
+		<method name="init">
+			<return type="Dictionary" />
+			<description>
+				Connects to the Blazium launcher, or starts the standalone mode of [code]game.blaze[/code]. Returns [code]ok[/code] and, when it is [code]false[/code], [code]code[/code] and [code]error[/code].
+			</description>
+		</method>
+		<method name="init_server">
+			<return type="Dictionary" />
+			<param index="0" name="game_port" type="int" />
+			<param index="1" name="version" type="String" />
+			<description>
+				Starts the dedicated server side. One process is either a game or a server.
+			</description>
+		</method>
+		<method name="is_available">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the Blazium library was found and loaded.
+			</description>
+		</method>
+		<method name="is_logged_on" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the player, or the dedicated server, is signed in.
+			</description>
+		</method>
+		<method name="is_running" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] between a successful [method init] or [method init_server] and [method shutdown].
+			</description>
+		</method>
+		<method name="logout">
+			<return type="Dictionary" />
+			<description>
+				Signs the player out in the standalone mode.
+			</description>
+		</method>
+		<method name="request_token">
+			<return type="Dictionary" />
+			<param index="0" name="audience" type="String" />
+			<description>
+				Asks for a short-lived token for [code]&quot;sapi&quot;[/code], [code]&quot;lobby&quot;[/code], [code]&quot;events&quot;[/code] or [code]&quot;server&quot;[/code]. Treat it as a secret.
+			</description>
+		</method>
+		<method name="server_get_progress">
+			<return type="Dictionary" />
+			<param index="0" name="server_key" type="String" />
+			<param index="1" name="user_uid" type="String" />
+			<description>
+				Returns a player's achievements and stats. Keep the server key on the server.
+			</description>
+		</method>
+		<method name="server_log_off">
+			<return type="void" />
+			<description>
+				Signs the dedicated server out.
+			</description>
+		</method>
+		<method name="server_log_on">
+			<return type="bool" />
+			<description>
+				Signs the dedicated server in.
+			</description>
+		</method>
+		<method name="server_set_stat">
+			<return type="Dictionary" />
+			<param index="0" name="server_key" type="String" />
+			<param index="1" name="user_uid" type="String" />
+			<param index="2" name="slug" type="String" />
+			<param index="3" name="value" type="int" />
+			<description>
+				Sets a stat of a player from the server.
+			</description>
+		</method>
+		<method name="server_unlock_achievement">
+			<return type="Dictionary" />
+			<param index="0" name="server_key" type="String" />
+			<param index="1" name="user_uid" type="String" />
+			<param index="2" name="slug" type="String" />
+			<description>
+				Unlocks an achievement of a player from the server.
+			</description>
+		</method>
+		<method name="server_verify_player">
+			<return type="Dictionary" />
+			<param index="0" name="server_key" type="String" />
+			<param index="1" name="token" type="String" />
+			<description>
+				Checks who a player is, from the [code]&quot;server&quot;[/code] token that the player's game sent. This waits for the answer.
+			</description>
+		</method>
+		<method name="set_presence">
+			<return type="Dictionary" />
+			<param index="0" name="status" type="String" />
+			<description>
+				Sets what friends see about the player.
+			</description>
+		</method>
+		<method name="set_stat">
+			<return type="Dictionary" />
+			<param index="0" name="slug" type="String" />
+			<param index="1" name="value" type="int" />
+			<description>
+				Sets one of the player's stats.
+			</description>
+		</method>
+		<method name="shutdown">
+			<return type="void" />
+			<description>
+				Disconnects. This also happens when the game ends.
+			</description>
+		</method>
+		<method name="start_login">
+			<return type="Dictionary" />
+			<description>
+				Starts a sign-in in the standalone mode. See [method get_login_state].
+			</description>
+		</method>
+		<method name="unlock_achievement">
+			<return type="Dictionary" />
+			<param index="0" name="slug" type="String" />
+			<description>
+				Unlocks one of the player's achievements.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="connection_changed">
+			<param index="0" name="connected" type="bool" />
+			<description>
+				The connection to the launcher was lost or is back.
+			</description>
+		</signal>
+		<signal name="user_changed">
+			<param index="0" name="logged_on" type="bool" />
+			<description>
+				The player signed out, or another player signed in.
+			</description>
+		</signal>
+	</signals>
+</class>

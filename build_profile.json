@@ -1,0 +1,24 @@
+{
+	"enabled_classes": [
+		"ConfigFile",
+		"DirAccess",
+		"DisplayServer",
+		"Engine",
+		"EngineDebugger",
+		"FileAccess",
+		"HTTPClient",
+		"JSON",
+		"Node",
+		"OS",
+		"ProjectSettings",
+		"RegEx",
+		"RenderingServer",
+		"SceneTree",
+		"Thread",
+		"Time",
+		"TLSOptions",
+		"TranslationServer",
+		"Window",
+		"X509Certificate"
+	]
+}

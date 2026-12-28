@@ -1,0 +1,23 @@
+; A small game that the tests export with the official editor.
+config_version=5
+
+[application]
+
+config/name="Blazium Games Native Test"
+config/version="1.2.3"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.3")
+run/flush_stdout_on_print=true
+
+[blazium]
+
+game/game_uid="11111111-2222-4333-8444-555555555555"
+crash/endpoint="http://127.0.0.1:18473/api/v1/public/crashes"
+crash/capture_context=true
+crash/detect_freezes=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

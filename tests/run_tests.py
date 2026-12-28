@@ -1,0 +1,312 @@
+"""Exports the test game with an official Godot, crashes it, and looks at what arrives.
+
+    python tests/run_tests.py --godot 4.8
+
+The game runs from the release ZIP in dist/, so this tests exactly what people download.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
+from fetch_godot import fetch, system
+from minidump import Minidump
+
+APP = "11111111-2222-4333-8444-555555555555"
+OFF, EDITOR, NOT_SET_UP, NO_CONSENT, ENGINE, ACTIVE = range(6)
+MAIN, OTHER_THREAD, ABORT, ENGINE_ABORT = range(4)
+MACOS = sys.platform == "darwin"
+
+
+class Service(BaseHTTPRequestHandler):
+    """Takes reports like api.blazium.online. The build ID says how it answers."""
+
+    reports, files, tries, lock = {}, {}, [], threading.Lock()
+
+    def answer(self, code, data, headers=()):
+        body = json.dumps(data).encode()
+        self.send_response(code)
+        for name, value in headers:
+            self.send_header(name, value)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        report = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        build = self.headers["X-Build-Id"]
+        with self.lock:
+            again = [t for t in self.tries if t == build]
+            self.tries.append(build)
+        if build == "refused":
+            return self.answer(422, {"ok": False})
+        if build == "later" and not again:
+            return self.answer(503, {"ok": False}, [("Retry-After", "3600")])
+        assert self.path == "/api/v1/public/crashes" and self.headers["X-App-Id"] == APP
+        with self.lock:
+            self.reports[build] = {**report, "user_agent": self.headers["User-Agent"]}
+        address = f"http://127.0.0.1:{OPTIONS.port}/files/{build}/"
+        uploads = {"dump": {"url": address + "dump"}}
+        if report["has_log"]:
+            uploads["log"] = {"url": address + "log"}
+        self.answer(200, {"ok": True, "support_code": "ABC-123", "uploads": uploads})
+
+    def do_PUT(self):
+        data = self.rfile.read(int(self.headers["Content-Length"]))
+        _, _, build, name = self.path.split("/")
+        with self.lock:
+            self.files[build, name] = data
+        self.answer(200, {})
+
+    def log_message(self, *_):
+        pass
+
+
+class Game:
+    def __init__(self, program, home):
+        self.program, self.home = program, home
+        home.mkdir(parents=True)
+        self.env = {**os.environ, "APPDATA": str(home), "LOCALAPPDATA": str(home), "HOME": str(home), "XDG_DATA_HOME": str(home)}
+        data = home / "Library/Application Support" if MACOS else home
+        self.user = data / ("Godot" if sys.platform == "win32" or MACOS else "godot") / "app_userdata/Blazium Games Native Test"
+
+    def run(self, *steps, crash=False, engine_arguments=()):
+        result = self.user / "result.json"
+        result.unlink(missing_ok=True)
+        command = [str(self.program), "--headless", *engine_arguments, "--", *steps]
+        done = subprocess.run(command, env=self.env, cwd=self.program.parent, capture_output=True, timeout=90)
+        self.output = (done.stdout + done.stderr).decode("utf-8", "replace")
+        if crash:
+            assert done.returncode != 0 and not result.exists(), f"the game did not crash\n{self.output}"
+            return None
+        assert result.exists(), f"the game ended with {done.returncode}\n{self.output}"
+        return json.loads(result.read_text(encoding="utf-8"))
+
+    def saved(self, ending=".dmp"):
+        return sorted((self.user / "crashes").glob("*" + ending))
+
+
+def equal(found, expected, what):
+    assert found == expected, f"{what} is {found!r}, not {expected!r}"
+
+
+def check_report(build, kind="crash", in_library=True):
+    report = Service.reports[build]
+    details = report["metadata"]
+    equal(report["app_id"], APP, "app_id")
+    equal(report["build_id"], build, "build_id")
+    equal(report["app_version"], "1.2.3", "app_version")
+    equal(details["kind"], kind, "kind")
+    equal(details["debug_build"] if "debug_build" in details else False, OPTIONS.debug, "debug_build")
+    assert re.fullmatch(r"Godot Engine v\d+\.\d+(\.\d+)?\.stable\.official", report["engine_version"]), report["engine_version"]
+    assert len(report["engine_hash"]) == 40, report["engine_hash"]
+    assert report["user_agent"].startswith("BlaziumGamesGodot/"), report["user_agent"]
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", report["crashed_at"]), report["crashed_at"]
+    assert details["context"]["cpu"] and details["context"]["log_filename"].endswith(".log"), details
+    log = Service.files[build, "log"].decode()
+    assert "Written by" in log and "someone@example.com" not in log, log
+    dump = Minidump(Service.files[build, "dump"])
+    names = [name for _, _, name in dump.modules]
+    assert any("blazium_games_native" in name for name in names), names
+    if in_library:
+        assert "blazium_games_native" in (dump.module_at(dump.pc) or ""), (hex(dump.pc or 0), names)
+        assert dump.crash_thread in dump.threads
+    return report, dump
+
+
+def crash_and_send(game, build, kind, in_library=True):
+    game.run(f"build={build}", "consent=yes", "details=1", f"crash={kind}", crash=True)
+    equal(len(game.saved()), 1, "the number of saved dumps")
+    assert build not in Service.reports, "the report was sent during the crash"
+    result = game.run(f"build={build}", "until_sent=1")
+    equal(result["status"], ACTIVE, "status")
+    equal([row[1] for row in result["sent"]], ["ABC-123"], f"sent, with {result['failed']},")
+    equal(list((game.user / "crashes").iterdir()), [], "the folder after sending")
+    return check_report(build, in_library=in_library)
+
+
+def test_main_thread(game):
+    report, dump = crash_and_send(game, "main", MAIN)
+    context = report["metadata"]["context"]
+    messages = [row["message"] for row in context["breadcrumbs"]]
+    assert "Scene: Main" in messages and not any("other@" in message for message in messages), messages
+    equal(context["tags"], {"level": "3", "password": "<redacted>"}, "tags")
+    assert "install_id" not in report, "IDs without a yes to usage data"
+    equal(dump.crash_thread, dump.threads[0], "the crashed thread")
+    if OPTIONS.debug and sys.platform.startswith("linux"):
+        assert "Program crashed with signal 11" in game.output, "Godot's own trace is missing\n" + game.output
+
+
+def test_other_thread(game):
+    _, dump = crash_and_send(game, "thread", OTHER_THREAD)
+    assert dump.crash_thread != dump.threads[0], "the crash is on the main thread"
+
+
+def test_abort(game):
+    crash_and_send(game, "abort", ABORT, in_library=False)
+
+
+def test_engine_abort(game):
+    crash_and_send(game, "engine_abort", ENGINE_ABORT, in_library=False)
+
+
+def test_no_answer(game):
+    game.run("build=silent", f"crash={MAIN}", crash=True)
+    assert not (game.user / "crashes").exists(), "a report was saved without a yes"
+    equal(game.run()["status"], NO_CONSENT, "status")
+
+
+def test_player_says_no(game):
+    game.run("build=no", "consent=yes", f"crash={MAIN}", crash=True)
+    equal(len(game.saved()), 1, "the number of saved dumps")
+    result = game.run("build=no", "consent=no", "wait=1")
+    equal((result["status"], result["pending"]), (NO_CONSENT, []), "the status and the reports")
+    equal(list((game.user / "crashes").iterdir()), [], "the folder after a no")
+    game.run("build=no", f"crash={MAIN}", crash=True)
+    equal(game.saved(), [], "the dumps after a no")
+    assert "no" not in Service.tries, "something was sent after a no"
+
+
+def test_addon_consent(game):
+    # The addon saves its file while the game runs. The extension sees it within a second or two.
+    game.run("build=addon", "addon_consent=crashes,usage", "wait=2.5", "ids=1", f"crash={MAIN}", crash=True)
+    game.run("until_sent=1")
+    equal(Service.reports["addon"].get("install_id"), "a0123456789abcdef0123456789abcde", "install_id")
+    equal(Service.reports["addon"].get("play_session_id"), "b0123456789abcdef0123456789abcde", "play_session_id")
+
+
+def test_with_the_addon(game):
+    # The answer that the real addon saves, from the same ZIP.
+    game.run("build=both", "real_addon=1", "wait=2.5", f"crash={MAIN}", crash=True)
+    equal(len(game.run("until_sent=1")["sent"]), 1, "sent")
+    check_report("both")
+
+
+def test_refused(game):
+    game.run("build=refused", "consent=yes", f"crash={MAIN}", crash=True)
+    result = game.run("until_sent=1")
+    equal([row[2] for row in result["failed"]], [422], "failed")
+    result = game.run("wait=2")
+    equal([row["state"] for row in result["pending"]], ["refused"], "the state")
+    equal(Service.tries.count("refused"), 1, "the number of tries")
+
+
+def test_service_is_down(game):
+    game.run("build=later", "consent=yes", f"crash={MAIN}", crash=True)
+    result = game.run("until_sent=1")
+    equal([row[2] for row in result["failed"]], [503], "failed")
+    equal(len(game.saved()), 1, "the kept dumps")
+    equal(len(game.run("until_sent=1")["sent"]), 1, "sent at the third start")
+    check_report("later")
+
+
+def test_freeze(game):
+    result = game.run("build=freeze", "consent=yes", "wait=1", "freeze=7000")
+    if MACOS:
+        return equal(result["pending"], [], "freeze reports on macOS")
+    equal([row["kind"] for row in result["pending"]], ["hang"], "the waiting reports")
+    result = game.run("wait=2")
+    equal((len(result["freezes"]), result["sent"]), (1, []), "the question and what was sent without it")
+    equal(len(game.run("send_freezes=1", "until_sent=1")["sent"]), 1, "sent")
+    check_report("freeze", kind="hang", in_library=False)
+
+
+def test_steps_aside(game):
+    result = game.run("consent=yes", "engine=1")
+    equal(result["status"], ENGINE, "the status in Blazium Engine")
+    result = game.run(engine_arguments=["--school-project"])
+    equal(result["status"], NO_CONSENT, "the status in a school project")
+
+
+def test_launcher(game):
+    result = game.run("launcher=1")["launcher"]
+    # The library has no version for macOS and ARM.
+    equal(result["available"], system() in ("windows", "linux.x86_64"), "available")
+    equal(result["init"]["ok"], False, "init without a launcher")
+    assert result["init"]["code"] in ("no_library", "no_host", "no_config", "not_logged_on"), result
+    equal(result["token"]["code"], "not_started", "the token before init")
+
+
+def export(godot, folder):
+    project = folder / "project"
+    shutil.copytree(ROOT / "tests/project", project, ignore=shutil.ignore_patterns(".godot", "addons"))
+    version = (ROOT / "VERSION").read_text().strip()
+    with zipfile.ZipFile(ROOT / f"dist/blazium_games_godot-{version}.zip") as archive:
+        archive.extractall(project)
+    settings = project / "project.godot"
+    settings.write_text(settings.read_text().replace(":18473/", f":{OPTIONS.port}/"))
+
+    def editor(*arguments):
+        done = subprocess.run([str(godot), "--headless", "--path", str(project), *arguments], capture_output=True, timeout=240)
+        return (done.stdout + done.stderr).decode("utf-8", "replace")
+
+    # Godot 4.3 reads the scripts of a new project before it finds the extension, so look at the second time.
+    editor("--import")
+    output = editor("--import")
+    assert "SCRIPT ERROR" not in output and "Can't open" not in output, output
+    preset = {"windows": "windows", "macos": "macos"}.get(system(), system().replace(".", "_"))
+    target = folder / "game" / {"windows": "game.exe", "macos": "game.app"}.get(system(), "game")
+    target.parent.mkdir()
+    output += editor("--export-debug" if OPTIONS.debug else "--export-release", preset, str(target))
+    assert target.exists(), output
+    if MACOS:
+        target = next((target / "Contents/MacOS").iterdir())
+    return target, project
+
+
+def main():
+    tests = {name[5:]: test for name, test in globals().items() if name.startswith("test_")}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--godot", default="4.8")
+    parser.add_argument("--debug", action="store_true", help="Use the debug template.")
+    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--port", type=int, default=18473)
+    parser.add_argument("only", nargs="*")
+    global OPTIONS
+    OPTIONS = parser.parse_args()
+    godot = fetch(OPTIONS.godot, os.environ.get("GODOT_FOLDER", ROOT / "build/godot"))
+    # Letters outside of ASCII, because the names of players have them.
+    folder = ROOT / "build" / f"tests ü 試 {OPTIONS.port}"
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    program, project = export(godot, folder)
+    server = ThreadingHTTPServer(("127.0.0.1", OPTIONS.port), Service)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def run(name):
+        began = time.monotonic()
+        try:
+            tests[name](Game(program, folder / "home" / name))
+            error = None
+        except Exception as problem:
+            error = f"{type(problem).__name__}: {problem}"
+        print(f"{'FAILED' if error else 'ok':6} {name} ({time.monotonic() - began:.1f} s)" + (f"\n{error}" if error else ""), flush=True)
+        return not error
+
+    # The game that the editor plays saves nothing.
+    editor = Game(godot, folder / "home/editor")
+    done = subprocess.run([str(godot), "--headless", "--path", str(project), "--", "consent=yes"], env=editor.env, capture_output=True, timeout=90)
+    results = [json.loads(path.read_text(encoding="utf-8")) for path in (folder / "home/editor").rglob("result.json")] + [
+        json.loads(path.read_text(encoding="utf-8")) for path in godot.parent.glob("editor_data/app_userdata/Blazium Games Native Test/result.json")]
+    good = [bool(results) and all(result["status"] == EDITOR for result in results)]
+    print("ok     editor" if good[0] else f"FAILED editor: {results}\n{(done.stdout + done.stderr).decode('utf-8', 'replace')}", flush=True)
+    with ThreadPoolExecutor(OPTIONS.jobs) as pool:
+        good += pool.map(run, OPTIONS.only or tests)
+    print(f"{sum(good)} of {len(good)} tests passed with Godot {OPTIONS.godot} ({'debug' if OPTIONS.debug else 'release'}, {system()})")
+    sys.exit(not all(good))
+
+
+if __name__ == "__main__":
+    main()
