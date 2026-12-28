@@ -30,6 +30,7 @@ jobs:
           - { name: linux, os: ubuntu-22.04, arguments: "arch=x86_64" }
           - { name: linux-arm64, os: ubuntu-22.04-arm, arguments: "arch=arm64" }
           - { name: macos, os: macos-latest, arguments: "arch=universal" }
+          - { name: android, os: ubuntu-latest, command: "for arch in arm64 arm32 x86_64; do scons -j4 platform=android arch=$arch ANDROID_HOME=; done" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -41,7 +42,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install scons==4.11.1
-      - run: scons -j4 ${{ matrix.arguments }}
+      - run: ${{ matrix.command || format('scons -j4 {0}', matrix.arguments) }}
       - if: runner.os != 'Windows'
         run: sh tools/split_symbols.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -85,6 +86,7 @@ jobs:
     outputs:
       tests: ${{ steps.list.outputs.tests }}
       linux: ${{ steps.list.outputs.linux }}
+      phones: ${{ steps.list.outputs.phones }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -95,7 +97,8 @@ jobs:
           import json
           runners = {"windows": "windows-latest", "linux.x86_64": "ubuntu-latest", "linux.arm64": "ubuntu-24.04-arm", "macos": "macos-latest"}
           pins = json.load(open("tools/godot.json"))
-          print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems]))
+          print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems if system in runners]))
+          print("phones=" + json.dumps([version for version, systems in pins.items() if "android" in systems]))
           print("linux=" + json.dumps([version for version, systems in pins.items() if "linux.x86_64" in systems]))
           END
 
@@ -125,6 +128,32 @@ jobs:
         if: always()
         run: python tests/run_tests.py --godot ${{ matrix.godot }} --debug
 
+  test-android:
+    name: Godot ${{ matrix.godot }} / Android
+    needs: [package, versions]
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ${{ fromJSON(needs.versions.outputs.phones) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: dist
+          path: dist
+      - name: Start an emulator
+        id: emulator
+        run: sh tools/start_emulator.sh
+      - name: Crash an exported game (release template)
+        run: python3 tests/run_android_tests.py --godot ${{ matrix.godot }}
+      - name: Crash an exported game (debug template)
+        if: always() && steps.emulator.outcome == 'success'
+        run: python3 tests/run_android_tests.py --godot ${{ matrix.godot }} --debug
+
   # The addon is the script part of the SDK. Its own tests run in every release of Godot too.
   addon:
     name: Addon in Godot ${{ matrix.godot }}
@@ -150,10 +179,10 @@ jobs:
   # One name for the branch rule, because the list of versions changes.
   passed:
     if: always()
-    needs: [build, package, test, addon]
+    needs: [build, package, test, test-android, addon]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: '[ "$RESULTS" = "success success success success" ]'
+        run: '[ "$RESULTS" = "success success success success success" ]'

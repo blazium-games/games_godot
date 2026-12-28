@@ -251,7 +251,8 @@ void BlaziumCrash::_update() {
 
 void BlaziumCrash::_start_capture() {
 	if (!capturing) {
-		if (DirAccess::make_dir_recursive_absolute(directory) != OK) {
+		// In Godot 4.1 on Android, a folder that is there already is an error.
+		if (!DirAccess::dir_exists_absolute(directory) && DirAccess::make_dir_recursive_absolute(directory) != OK) {
 			UtilityFunctions::push_warning("BlaziumCrash cannot make the folder for crash reports: ", directory);
 			status = STATUS_OFF;
 			return;
@@ -542,8 +543,8 @@ void BlaziumCrash::_process_frame() {
 		language = locale;
 		_copy(capture_cache_language, locale);
 	}
-#ifndef __APPLE__
-	// On a Mac an open menu or a covered window stops the frames of a healthy game.
+#if !defined(__APPLE__) && !defined(__ANDROID__)
+	// Android stops the frames of a game in the background. On a Mac an open menu or a covered window stops the frames of a healthy game.
 	if (slow_start_frames > 0) {
 		slow_start_frames--; // A game can load for a long time in its first two frames.
 	} else if (bool(_setting("blazium/crash/detect_freezes"))) {

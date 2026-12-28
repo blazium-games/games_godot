@@ -4,18 +4,19 @@ The [Blazium Games](https://blazium.games) SDK for games made with standard [God
 
 [All features, compared with the plugins for Unity, Unreal and Defold](docs/FEATURES.md)
 
-| | Windows x86_64 | Linux x86_64 | Linux arm64 | macOS |
-| --- | --- | --- | --- | --- |
-| Crashes, on every thread | yes | yes | yes | yes |
-| Frozen games | yes | yes | yes | no |
-| `BlaziumLauncher` | yes | yes | no | no |
-| The addon, `BlaziumGameServer` and the Luau tools | yes | yes | yes | yes |
+| | Windows x86_64 | Linux x86_64 | Linux arm64 | macOS | Android |
+| --- | --- | --- | --- | --- | --- |
+| Crashes, on every thread | yes | yes | yes | yes | yes |
+| Frozen games | yes | yes | yes | no | no |
+| `BlaziumLauncher` | yes | yes | no | no | no |
+| The addon and `BlaziumGameServer` | yes | yes | yes | yes | yes |
+| The Luau tools in the editor | yes | yes | yes | yes | |
 
-On Linux it needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12). The library has no version for Android, iOS and the web yet. The addon works there.
+On Linux it needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12). On Android it has versions for arm64, arm32 and x86_64. The library has no version for iOS and the web yet. The addon works there.
 
 ## Which versions of Godot?
 
-One library serves all of them. Every change is tested with games that the official Godot exported, with its release and its debug template: the newest release of each version from 4.1 to 4.8 on every system of the table (macOS on Apple silicon), and every other release from 4.1 on with Linux x86_64. That is each of the 22 releases. Godot 4.1 has no official build for Linux arm64.
+One library serves all of them. Every change is tested with games that the official Godot exported, with its release and its debug template: the newest release of each version from 4.1 to 4.8 on every system of the table (macOS on Apple silicon), and every other release from 4.1 on with Linux x86_64. That is each of the 22 releases. The newest release of each version is also tested in an Android emulator. No test ran on a real phone yet, so try a crash on yours before you publish. Godot 4.1 has no official build for Linux arm64.
 
 - **Godot 4.0 does not work.** Godot changed the interface for extensions in 4.1, and 4.0 cannot load an extension that is made for the new one.
 - **Godot 3 does not work.** It has another system (GDNative) and another script language version.
@@ -54,13 +55,19 @@ The extension does not replace the addon. It lies in its own folder, `addons/bla
 
 It is off in the editor and in a game that you start with Play. `BlaziumCrash.get_status()` says why nothing is saved. The class is described in the editor's help (F1, `BlaziumCrash`).
 
-On platforms without the extension, the name `BlaziumCrash` does not exist and a script that uses it does not load. If you also export for the web or a phone, write:
+On platforms without the extension, the name `BlaziumCrash` does not exist and a script that uses it does not load. If you also export for iOS or the web, write:
 
 ```gdscript
 var crash = Engine.get_singleton("BlaziumCrash") if Engine.has_singleton("BlaziumCrash") else null
 if crash:
     crash.set_consent(true)
 ```
+
+### Android
+
+- Set `blazium/game/build_id` in the project settings, or call `BlaziumCrash.configure("", build_id)`. A phone has no `.blazium-build.yml` beside the game.
+- Godot writes a log only on computers. Turn on **Debug > File Logging > Enable File Logging** to have the log in the reports from phones.
+- Turn on the permission **Internet** in the export preset.
 
 ## What a report contains
 
@@ -152,6 +159,7 @@ The token comes from `request_scoped_token("server")` of the addon, or `BlaziumL
 
 - The Windows library is not signed.
 - On macOS a frozen game makes no report, because an open menu also stops the frames of a healthy game. The library has only an ad-hoc signature. Sign it together with your game.
+- On Android a frozen game makes no report, because the system stops the frames of a game in the background.
 - Godot 4.1 and 4.2 print a message about `editor_help_load_xml_from_utf8_chars` at the start. It is harmless.
 - Godot 4.3 and older print one message about a missing PDB file when it opens the editor on Windows. It is harmless.
 - When Godot 4.1 to 4.3 opens the project for the first time, it can say that `BlaziumCrash` is unknown. Restart the editor once.
@@ -165,11 +173,11 @@ You need Python 3, [SCons](https://scons.org) and a C++17 compiler.
 git clone --recurse-submodules https://github.com/blazium-games/games_godot
 cd games_godot
 scons
-python tools/package.py --platforms windows   # Or linux, linux-arm64, macos.
+python tools/package.py --platforms windows   # Or linux, linux-arm64, macos, android.
 python tests/run_tests.py --godot 4.8
 ```
 
-The test downloads the official Godot, exports a small game, crashes it in several ways and checks what arrives at a service on your computer. `addons/blazium_games_native/bin` then has the library for your system.
+The test downloads the official Godot, exports a small game, crashes it in several ways and checks what arrives at a service on your computer. `addons/blazium_games_native/bin` then has the library for your system. For Android, run `scons platform=android arch=arm64` with `ANDROID_HOME` set.
 
 To release, write the version into `VERSION` and `CHANGELOG.md`, and push the tag `v<version>`. The workflow builds and tests everything again before it publishes.
 

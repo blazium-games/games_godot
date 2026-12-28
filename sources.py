@@ -49,3 +49,10 @@ BREAKPAD = {
         "common/linux/breakpad_getcontext.S",
     ],
 }
+BREAKPAD["android"] = BREAKPAD["linux"]
+# An app on iOS has no second process that could take the reports.
+BREAKPAD["ios"] = [
+    name
+    for name in BREAKPAD["macos"]
+    if not name.endswith(("crash_generation_client.cc", "MachIPC.mm", "bootstrap_compat.cc"))
+]

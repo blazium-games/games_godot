@@ -1,6 +1,65 @@
+diff --git a/tests/analytics_contract_test.py b/tests/analytics_contract_test.py
+index df9fba0..2c56197 100644
+--- a/tests/analytics_contract_test.py
++++ b/tests/analytics_contract_test.py
+@@ -138,8 +138,12 @@
+ assert "blazium-build-id" in games
+ assert "blazium-app-id" in games
+ 
+-# ---- Stock Godot 4.3+ compatibility across addons/ and examples/ ----
+-forbidden_44_plus = [
++# ---- Stock Godot 4.1+ compatibility across addons/ and examples/ ----
++forbidden_newer = [
++    (re.compile(r"\.containsn\("), "String.containsn requires Godot 4.3+"),
++    (re.compile(r"\.get_or_add\("), "Dictionary.get_or_add requires Godot 4.3+"),
++    (re.compile(r"\bOS\.(?:execute_with_pipe|get_process_exit_code)\("), "call it through OS.call after OS.has_method, it requires Godot 4.3+"),
++    (re.compile(r"\bEditorInterface\."), "the EditorInterface singleton requires Godot 4.2+, use get_editor_interface()"),
+     (re.compile(r"\bDictionary\s*\["), "typed Dictionary[K, V] requires Godot 4.4+"),
+     (re.compile(r"@export_tool_button\b"), "@export_tool_button requires Godot 4.4+"),
+     (re.compile(r"\bOS\.add_logger\b"), "OS.add_logger requires Godot 4.5+"),
+@@ -149,7 +153,7 @@
+ for root in (Path("addons"), Path("examples")):
+     for path in root.rglob("*.gd"):
+         text = path.read_text(encoding="utf-8")
+-        for pat, reason in forbidden_44_plus:
++        for pat, reason in forbidden_newer:
+             assert pat.search(text) is None, f"{path}: {reason}"
+ 
+ # ---- Example scene covers every typed call ----
+@@ -187,7 +191,7 @@
+ # ---- README accuracy ----
+ assert "posts six launch events in one request" not in readme
+ assert "examples/analytics_demo.tscn" in readme
+-assert "4.3" in readme
++assert "Godot 4.1 and newer" in readme
+ assert ".blazium-build.yml" in readme
+ 
+ print("analytics contract ok")
+diff --git a/tests/bug_report_test.gd b/tests/bug_report_test.gd
+index 17f3d2e..44d2a8f 100644
 --- a/tests/bug_report_test.gd
 +++ b/tests/bug_report_test.gd
-@@ -269,7 +269,7 @@
+@@ -232,8 +232,17 @@ func _form() -> void:
+ 			break
+ 		fields.append(line.get_slice(": ", 0))
+ 	_check(fields == ["scene", "time", "engine", "system", "window", "language"], "form: only these details are sent: %s" % [fields])
+-	_check(fields.all(func(field: String) -> bool: return form._details.text.contains(field)), "form: the tick box names every detail")
+-	_check(form._details.text == form.details_note_text and form.details_note_text.contains("a note from the game") and form.details_text.contains("operating system and its version") and form.details_note_text.contains("operating system and its version") and not form.details_text.contains("note"), "form: the tick box names the text of the game")
++	# Before Godot 4.3 the words stand beside the box, because a tick box cannot wrap them there.
++	var words: String = form._details.text
++	if words == "":
++		words = form._details.get_parent().get_child(1).text
++	_check(fields.all(func(field: String) -> bool: return words.contains(field)), "form: the tick box names every detail")
++	form._root.size = Vector2(360, 640)
++	await process_frame
++	await process_frame
++	var panel: Control = form._root.get_child(1)
++	_check(panel.position.x >= 0.0 and panel.position.x + panel.size.x <= 360.0, "form: it fits into a narrow window: %s, %s" % [panel.position, panel.size])
++	_check(words == form.details_note_text and form.details_note_text.contains("a note from the game") and form.details_text.contains("operating system and its version") and form.details_note_text.contains("operating system and its version") and not form.details_text.contains("note"), "form: the tick box names the text of the game")
+ 	form._details.button_pressed = true
+ 	form._send.pressed.emit()
+ 	conn = await _wait_request("/bugs")
+@@ -269,7 +278,7 @@ func _log_text() -> void:
  		out.close()
  	var safe := func(what: String, content: String) -> void:
  		for value in ["ann", "opensesame", "open sesame", "a1b2c3d4e5", "Invented", "203.0.113", "eyJ", "76561190", "fe23", "0a-1b", "Zq8X", "560.94"]:
@@ -9,7 +68,7 @@
  
  	save.call(boot + mark + game)
  	_check(text.end(file, 0, homes, names) == game, "log: a short log has only the lines of the game, unchanged")
-@@ -298,7 +298,7 @@
+@@ -298,7 +307,7 @@ func _log_text() -> void:
  	# The log of this very run, when the project writes one.
  	got = text.last_lines()
  	for name in text.names():
@@ -18,14 +77,123 @@
  
  func _until(cond: Callable) -> void:
  	var start := Time.get_ticks_msec()
+diff --git a/tests/remote_config_contract_test.py b/tests/remote_config_contract_test.py
+index 3380c3f..997ac1d 100644
+--- a/tests/remote_config_contract_test.py
++++ b/tests/remote_config_contract_test.py
+@@ -77,7 +77,7 @@
+ assert "TYPE_DICTIONARY" in get_json_body and "TYPE_ARRAY" in get_json_body
+ assert "duplicate(true)" in get_json_body
+ 
+-# ---- Stock Godot 4.3+ compatibility ----
++# ---- Stock Godot 4.1+ compatibility ----
+ for pat in (r"\bDictionary\s*\[", r"@export_tool_button\b", r"\bOS\.add_logger\b", r"\bextends\s+Logger\b"):
+     assert re.search(pat, rc) is None, f"Godot 4.4+ syntax in blazium_remote_config.gd: {pat}"
+ 
+diff --git a/tests/run_engine_tests.py b/tests/run_engine_tests.py
+index 309196d..d78d161 100644
 --- a/tests/run_engine_tests.py
 +++ b/tests/run_engine_tests.py
-@@ -23,7 +23,7 @@
+@@ -4,6 +4,7 @@
+ """
+ import os
+ import pathlib
++import re
+ import shutil
+ import subprocess
+ import sys
+@@ -12,8 +13,15 @@
+ 
+ TESTS = pathlib.Path(__file__).resolve().parent
+ engine = str(pathlib.Path(sys.argv[1]).resolve())
++# Blazium Engine gives its own number here, such as 0.9. It is newer than Godot 4.4.
++version = tuple(int(part) for part in re.match(r"(\d+)\.(\d+)", subprocess.run([engine, "--version"], stdout=subprocess.PIPE, timeout=60, text=True).stdout).groups())
+ names = sys.argv[2:] or sorted(path.stem for path in TESTS.glob("*_test.gd"))
+ bad = []
++if not sys.argv[2:] and (4, 0) < version < (4, 4) and "mods_test" in names:
++    names.remove("mods_test")
++    print("SKIP mods_test: before Godot 4.4, a project that is not exported loses sight of its own files when it loads a mod", flush=True)
++# Godot 4.1 and 4.2 have no --import. Their editor imports the project when it opens.
++IMPORT = ["--editor", "--quit-after", "200"] if (4, 0) < version < (4, 3) else ["--import"]
+ 
+ for name in names:
+     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+@@ -23,7 +31,7 @@
          shutil.copytree(TESTS, project / "tests", ignore=shutil.ignore_patterns("*.py", "__pycache__"))
          (project / "project.godot").write_text('config_version=5\n[application]\nconfig/name="Addon tests"\n', encoding="utf-8")
          env = {**os.environ, **{key: folder for key in ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "APPDATA", "LOCALAPPDATA")}}
 -        subprocess.run([engine, "--headless", "--path", str(project), "--import"], env=env, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-+        subprocess.run([engine, "--headless", "--path", str(project), "--editor", "--quit-after", "200"], env=env, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++        subprocess.run([engine, "--headless", "--path", str(project), *IMPORT], env=env, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
          start = time.monotonic()
          try:
              done = subprocess.run([engine, "--headless", "--path", str(project), "--script", f"res://tests/{name}.gd"], env=env, timeout=180, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+diff --git a/tests/session_store_test.gd b/tests/session_store_test.gd
+new file mode 100644
+index 0000000..7f94f6b
+--- /dev/null
++++ b/tests/session_store_test.gd
+@@ -0,0 +1,64 @@
++extends SceneTree
++## A saved sign-in goes to the password store of the system, and never onto a command line.
++## A stand-in for secret-tool takes the place of the real store, so this runs on Linux only.
++## Godot 4.1 and 4.2 cannot hand a text to another program. There, nothing is saved.
++## Run: godot --headless --path <project> --script res://tests/session_store_test.gd
++
++const GamesScript := preload("res://addons/blazium_games/blazium_games.gd")
++const TOKEN := "placeholder.login.token"
++const TOOL := """#!/bin/sh
++echo "$*" >> "%s/calls"
++case "$1" in
++store) cat > "%s/secret" ;;
++lookup) cat "%s/secret" ;;
++clear) rm -f "%s/secret" ;;
++esac
++"""
++
++var _bad := 0
++
++
++func _init() -> void:
++	_run.call_deferred()
++
++
++func _check(good: bool, what: String) -> void:
++	if not good:
++		_bad += 1
++		print("FAIL ", what)
++
++
++func _run() -> void:
++	if OS.get_name() != "Linux":
++		print("PASS: only on Linux")
++		quit()
++		return
++	var folder := OS.get_user_data_dir().path_join("store").replace(" ", "-")
++	DirAccess.make_dir_recursive_absolute(folder)
++	var tool := folder.path_join("secret-tool")
++	var file := FileAccess.open(tool, FileAccess.WRITE)
++	file.store_string(TOOL % [folder, folder, folder, folder])
++	file.close()
++	OS.execute("chmod", ["+x", tool])
++	OS.set_environment("PATH", folder + ":" + OS.get_environment("PATH"))
++
++	var games := GamesScript.new()
++	games.auto_refresh_config = false
++	games.game_uid = "11111111-1111-4111-8111-111111111111"
++	games.persist_session = true
++	games.jwt = TOKEN
++	games._save_session()
++	if Engine.get_version_info()["hex"] >= 0x040300:
++		_check(games._session_store() == "secret-tool", "the store is found")
++		_check(FileAccess.get_file_as_string(folder.path_join("secret")) == TOKEN, "the store gets the sign-in")
++		_check(games._load_session() == TOKEN, "the next start reads it")
++		games._forget_saved_session()
++		_check(not FileAccess.file_exists(folder.path_join("secret")), "signing out removes it")
++		var calls := FileAccess.get_file_as_string(folder.path_join("calls"))
++		_check(calls.contains("store") and calls.contains("clear") and not calls.contains(TOKEN), "the sign-in is on no command line")
++	else:
++		_check(games._session_store() == "" and games._load_session() == "", "there is no store")
++		_check(not FileAccess.file_exists(folder.path_join("calls")), "nothing is saved or asked")
++	games.free()
++	print("PASS" if _bad == 0 else "FAIL %d" % _bad)
++	quit(1 if _bad else 0)

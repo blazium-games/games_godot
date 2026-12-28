@@ -66,8 +66,8 @@ def check(name, data, expected):
         raise SystemExit(f"{name} has the SHA-256 {found}, not {expected}")
 
 
-def fetch(version, folder):
-    """Returns the editor's path. The templates lie in its own "editor_data" folder."""
+def fetch(version, folder, other=None):
+    """Returns the editor's path. "other" is another system whose templates are needed too. The templates lie in its own "editor_data" folder."""
     pins = PINS[version][system()]
     folder = Path(folder) / version
     program = folder / pins["program"]
@@ -83,7 +83,8 @@ def fetch(version, folder):
     inside = folder / "Godot.app/.." if system() == "macos" else folder
     (inside / "._sc_").touch()
     templates = folder / "editor_data/export_templates" / (version + ".stable")
-    missing = {name: sha for name, sha in pins["templates"].items() if not (templates / name).exists()}
+    wanted = {**pins["templates"], **(PINS[version][other]["templates"] if other else {})}
+    missing = {name: sha for name, sha in wanted.items() if not (templates / name).exists()}
     if missing:
         templates.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(io.BufferedReader(Remote(URL.format(version, "export_templates.tpz")), 8 << 20)) as archive:

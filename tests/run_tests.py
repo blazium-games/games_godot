@@ -28,6 +28,7 @@ APP = "11111111-2222-4333-8444-555555555555"
 OFF, EDITOR, NOT_SET_UP, NO_CONSENT, ENGINE, ACTIVE = range(6)
 MAIN, OTHER_THREAD, ABORT, ENGINE_ABORT = range(4)
 MACOS = sys.platform == "darwin"
+ANDROID = IOS = False  # run_android_tests.py and run_ios_tests.py set them.
 
 
 class Service(BaseHTTPRequestHandler):
@@ -136,7 +137,7 @@ def check_report(build, kind="crash", in_library=True):
 def crash_and_send(game, build, kind, in_library=True):
     game.run(f"build={build}", "consent=yes", "details=1", f"crash={kind}", crash=True)
     game.crash_output = game.output
-    equal(len(game.saved()), 1, "the number of saved dumps")
+    assert len(game.saved()) == 1, f"{len(game.saved())} dumps are saved, not 1\n{game.output}"
     assert build not in Service.reports, "the report was sent during the crash"
     result = game.run(f"build={build}", "until_sent=1")
     equal(result["status"], ACTIVE, "status")
@@ -152,6 +153,8 @@ def test_main_thread(game):
     assert "Scene: Main" in messages and not any("other@" in message for message in messages), messages
     equal(context["tags"], {"level": "3", "password": "<redacted>"}, "tags")
     assert "install_id" not in report, "IDs without a yes to usage data"
+    if ANDROID:
+        return  # Android starts Godot on a thread of its own.
     equal(dump.crash_thread, dump.threads[0], "the crashed thread")
     if OPTIONS.debug and sys.platform.startswith("linux"):
         assert "Program crashed with signal 11" in game.crash_output, "Godot's own trace is missing\n" + game.crash_output
@@ -229,8 +232,8 @@ def test_service_is_down(game):
 
 def test_freeze(game):
     result = game.run("build=freeze", "consent=yes", "wait=1", "freeze=7000")
-    if MACOS:
-        return equal(result["pending"], [], "freeze reports on macOS")
+    if MACOS or ANDROID:
+        return equal(result["pending"], [], "freeze reports")
     equal([row["kind"] for row in result["pending"]], ["hang"], "the waiting reports")
     result = game.run("wait=2")
     equal((len(result["freezes"]), result["sent"]), (1, []), "the question and what was sent without it")
@@ -248,13 +251,13 @@ def test_steps_aside(game):
 def test_launcher(game):
     result = game.run("launcher=1")["launcher"]
     # The library has no version for macOS and ARM.
-    equal(result["available"], system() in ("windows", "linux.x86_64"), "available")
+    equal(result["available"], not (ANDROID or IOS) and system() in ("windows", "linux.x86_64"), "available")
     equal(result["init"]["ok"], False, "init without a launcher")
     assert result["init"]["code"] in ("no_library", "no_host", "no_config", "not_logged_on"), result
     equal(result["token"]["code"], "not_started", "the token before init")
 
 
-def export(godot, folder):
+def export(godot, folder, preset=None, name=None):
     project = folder / "project"
     shutil.copytree(ROOT / "tests/project", project, ignore=shutil.ignore_patterns(".godot", "addons"))
     release = (ROOT / "VERSION").read_text().strip()
@@ -276,12 +279,12 @@ def export(godot, folder):
     editor(*load)
     output = editor(*load)
     assert "SCRIPT ERROR" not in output and "Can't open" not in output, output
-    preset = {"windows": "windows", "macos": "macos"}.get(system(), system().replace(".", "_"))
-    target = folder / "game" / {"windows": "game.exe", "macos": "game.app"}.get(system(), "game")
+    preset = preset or {"windows": "windows", "macos": "macos"}.get(system(), system().replace(".", "_"))
+    target = folder / "game" / (name or {"windows": "game.exe", "macos": "game.app"}.get(system(), "game"))
     target.parent.mkdir()
     output += editor("--export-debug" if OPTIONS.debug else "--export-release", preset, str(target))
     assert target.exists(), output
-    if MACOS:
+    if MACOS and not name:
         target = next((target / "Contents/MacOS").iterdir())
     return target, project
 
