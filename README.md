@@ -56,7 +56,7 @@ The extension does not replace the addon. It lies in its own folder, `addons/bla
 
 It is off in the editor and in a game that you start with Play. `BlaziumCrash.get_status()` says why nothing is saved. The class is described in the editor's help (F1, `BlaziumCrash`).
 
-On platforms without the extension, the name `BlaziumCrash` does not exist and a script that uses it does not load. If you also export for the web, write:
+On platforms without the extension, the name `BlaziumCrash` does not exist and a script that uses it does not load. If you also export for the web, or for iOS with Godot 4.1, write:
 
 ```gdscript
 var crash = Engine.get_singleton("BlaziumCrash") if Engine.has_singleton("BlaziumCrash") else null

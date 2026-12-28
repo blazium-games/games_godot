@@ -43,13 +43,15 @@ def call(*command, check=True, timeout=900):
 
 class Game(tests.Game):
     installed = False
+    phone = ""
+    limit = 420  # Seconds for one start.
 
     def __init__(self, app):
         if not Game.installed:
-            call("xcrun", "simctl", "uninstall", "booted", BUNDLE, check=False)
-            call("xcrun", "simctl", "install", "booted", str(app))
+            call("xcrun", "simctl", "uninstall", Game.phone, BUNDLE, check=False)
+            call("xcrun", "simctl", "install", Game.phone, str(app))
             Game.installed = True
-        self.user = tests.Path(call("xcrun", "simctl", "get_app_container", "booted", BUNDLE, "data").strip()) / "Documents"
+        self.user = tests.Path(call("xcrun", "simctl", "get_app_container", Game.phone, BUNDLE, "data").strip()) / "Documents"
         # Only the shaders stay. It takes a minute to make them again.
         for path in self.user.iterdir():
             if path.is_dir() and path.name != "shader_cache":
@@ -62,15 +64,15 @@ class Game(tests.Game):
         result.unlink(missing_ok=True)
         # A game cannot end itself on iOS, so the test ends it when the result is there.
         with tempfile.TemporaryFile() as output:
-            game = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", "booted", BUNDLE, *engine_arguments, "--", *steps],
+            game = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", Game.phone, BUNDLE, *engine_arguments, "--", *steps],
                                     stdout=output, stderr=subprocess.STDOUT)
-            end = time.monotonic() + 240
+            end = time.monotonic() + self.limit
             while game.poll() is None and not result.exists() and time.monotonic() < end:
                 time.sleep(0.2)
             ended = game.poll() is not None or result.exists()
             state = "" if ended else self.look()
             time.sleep(0.5)
-            call("xcrun", "simctl", "terminate", "booted", BUNDLE, check=False)
+            call("xcrun", "simctl", "terminate", Game.phone, BUNDLE, check=False)
             game.wait(30)
             output.seek(0)
             self.output = output.read().decode("utf-8", "replace")
@@ -87,11 +89,11 @@ class Game(tests.Game):
 
     def look(self):
         """What the game does right now. A game in the simulator is a program of the Mac."""
-        call("xcrun", "simctl", "io", "booted", "screenshot", str(tests.ROOT / "build/ios_tests/screen.png"), check=False)
+        call("xcrun", "simctl", "io", Game.phone, "screenshot", str(tests.ROOT / "build/ios_tests/screen.png"), check=False)
         found = subprocess.run(["pgrep", "-f", "/game.app/game"], capture_output=True, text=True).stdout.split()
         stack = call("sample", found[-1], "2", "-mayDie", check=False) if found else "The game does not run."
         files = "\n".join(str(path.relative_to(self.user)) for path in self.user.rglob("*"))
-        log = call("xcrun", "simctl", "spawn", "booted", "log", "show", "--last", "2m", "--style", "compact", "--predicate", 'process == "game"', check=False)
+        log = call("xcrun", "simctl", "spawn", Game.phone, "log", "show", "--last", "2m", "--style", "compact", "--predicate", 'process == "game"', check=False)
         written = self.user / "logs/godot.log"
         written = written.read_text(encoding="utf-8", errors="replace") if written.exists() else ""
         return f"The log of the game:\n{written[-5000:]}\nFiles:\n{files}\nStack:\n{stack[:7000]}\nLog:\n{log[-5000:]}"
@@ -148,7 +150,7 @@ def main():
     systems = [runtime["identifier"] for runtime in listed["runtimes"] if runtime["isAvailable"] and "x86_64" in runtime.get("supportedArchitectures", ["x86_64"])]
     system = max((system for system in systems if "iOS" in system), key=lambda name: [int(part) for part in re.findall(r"\d+", name)])
     # A small screen, because the simulator draws without a graphics card.
-    phone = call("xcrun", "simctl", "create", "Blazium test", SMALL_PHONE, system).strip().splitlines()[-1]
+    Game.phone = phone = call("xcrun", "simctl", "create", "Blazium test", SMALL_PHONE, system).strip().splitlines()[-1]
     print("The simulator:", system, flush=True)
     call("xcrun", "simctl", "boot", phone, check=False)
     call("xcrun", "simctl", "bootstatus", phone, "-b")
@@ -156,6 +158,10 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     names = options.only or [name[5:] for name in vars(tests) if name.startswith("test_") and name[5:] not in LEFT_OUT]
+    # The first start prepares the app and its shaders, which can take minutes.
+    Game.limit = 900
+    Game(app).run("build=first")
+    Game.limit = 420
     failed = 0
     for name in names:
         began = time.monotonic()
@@ -167,7 +173,11 @@ def main():
             error = f"\n{type(problem).__name__}: {problem}"
         print(f"{'FAILED' if error else 'ok':6} {name} ({time.monotonic() - began:.1f} s){error}", flush=True)
         if failed == 3:
-            sys.exit("Three tests failed. The others did not run.")
+            print("Three tests failed. The others did not run.")
+            break
+    # A second simulator beside this one would make the next run slow.
+    call("xcrun", "simctl", "shutdown", phone, check=False)
+    call("xcrun", "simctl", "delete", phone, check=False)
     print(f"{len(names) - failed} of {len(names)} tests passed with Godot {options.godot} on iOS ({'debug' if options.debug else 'release'})")
     sys.exit(bool(failed))
 

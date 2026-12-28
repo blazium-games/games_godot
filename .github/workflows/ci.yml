@@ -101,9 +101,9 @@ jobs:
           pins = json.load(open("tools/godot.json"))
           print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems if system in runners]))
           print("phones=" + json.dumps([version for version, systems in pins.items() if "android" in systems]))
-          # Godot 4.1 cannot load a library that is a part of an iOS app. One version takes half an hour, so a pull request tests two.
+          # Godot 4.1 cannot load a library that is a part of an iOS app. One version takes half an hour, so only a release and a run by hand test all.
           iphones = [version for version, systems in pins.items() if "ios" in systems and not version.startswith("4.1")]
-          print("iphones=" + json.dumps([iphones[0], iphones[-1]] if "${{ github.event_name }}" == "pull_request" else iphones))
+          print("iphones=" + json.dumps(iphones if "${{ inputs.tag != '' || github.event_name == 'workflow_dispatch' }}" == "true" else [iphones[0], iphones[-1]]))
           print("linux=" + json.dumps([version for version, systems in pins.items() if "linux.x86_64" in systems]))
           END
 
