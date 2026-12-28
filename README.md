@@ -30,6 +30,8 @@ Each [release](https://github.com/blazium-games/games_godot/releases) has two:
 - **`blazium_games_godot-<version>.zip`**: this extension together with the [Blazium Games addon](https://github.com/blazium-games/games_plugin). The addon has sign-in, lobbies, analytics, script errors, bug reports, remote config and a ready consent window. Take this one for a new project.
 - **`blazium_games_native-<version>.zip`**: only this extension. Take it when you have the addon already, or need only crash reports.
 
+Lobby chat uses the bundled addon. `BlaziumLauncher` has no chat send method. With an addon that provides the `chat_rejected` signal, a refused message emits `BlaziumLobby.chat_rejected(code, message)` and then the existing `lobby_failed(message)` for compatibility. Show the refusal once and keep the player in the lobby. On older addons, only show a join error while a join is pending.
+
 The extension does not replace the addon. It lies in its own folder, `addons/blazium_games_native`, and changes nothing in a project that uses the addon.
 
 [Blazium Engine](https://blazium.app), powered by Godot, reports crashes by itself. There the extension stays quiet, so a project can move between the two.
