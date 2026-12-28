@@ -75,6 +75,11 @@
 				"android_debug.apk": "62fb0c46acd6b047044ec8227cf4454cc45061f2b08201ec3740bb8ed525063c",
 				"android_release.apk": "6f196514537077eb176c69c448d08b3b267257aacfa7a56247fe54489d2d2d63"
 			}
+		},
+		"ios": {
+			"templates": {
+				"ios.zip": "7ece799af4ae509c2fc12874859f0aaec38dec772fdd1fe607bf548f1fda44b1"
+			}
 		}
 	},
 	"4.2": {
@@ -140,6 +145,11 @@
 				"android_debug.apk": "68e90f9a3a633e19f0b5f05faeaa84cd42568c746056f1c3be04e419ff67cf8a",
 				"android_release.apk": "64ca94288e98dfe14f5ace6894d1ee9929892300b9597d1fd848957f34020881"
 			}
+		},
+		"ios": {
+			"templates": {
+				"ios.zip": "cba44d00ede2ce41b09c72c20537b1899623fe5ccb03ba65fbb8199e5991f6e0"
+			}
 		}
 	},
 	"4.3": {
@@ -182,6 +192,11 @@
 			"templates": {
 				"android_debug.apk": "da99fd0ad85bdaef4477ff3a24a388d7c0f137001b66b7c4939788f1e9473034",
 				"android_release.apk": "649d776de4040392c4ee19b5976e34ed7d12c9adbe8fc7a1670c4c89f1ee8039"
+			}
+		},
+		"ios": {
+			"templates": {
+				"ios.zip": "b7471746f17234e7db1f33e997b2c3bae4a69d63b812dcdb2eaeeec722e6c6d7"
 			}
 		}
 	},
@@ -236,6 +251,11 @@
 			"templates": {
 				"android_debug.apk": "bb65bde5419c25451bec1b1131cea984e7ecaf90aeea7677c20d68e3b5109542",
 				"android_release.apk": "f5e24726198704e02736db22526e7b0d9aa69755acce799a6e5fa2ba62265d75"
+			}
+		},
+		"ios": {
+			"templates": {
+				"ios.zip": "9e24551f50f392147648fb2071e61d738a0d09fb6195d7cd7911fe07a1fe9a72"
 			}
 		}
 	},
@@ -301,6 +321,11 @@
 			"templates": {
 				"android_debug.apk": "c52dcb8460598a477fb533c427b6ea4ada343c36ad3b58a99059bb2927e754f3",
 				"android_release.apk": "41c04d4ba5f3c421541179e8d3c46f11bc424b3fd3d2c05a229ab78d39f5b062"
+			}
+		},
+		"ios": {
+			"templates": {
+				"ios.zip": "4fb092389c1a7878f0a54e990e697f205e01c090d39b1b0011f4662fb45421e9"
 			}
 		}
 	},
@@ -378,6 +403,11 @@
 				"android_debug.apk": "5cd4cfc1a8fc23ed45be5f0a36a6cc279d15b50a40c6ef69c89276895441cd1d",
 				"android_release.apk": "e91ef7e517e73aec1ddcc4c455c5fd53de1837c240a7c520ac438b73874b54c1"
 			}
+		},
+		"ios": {
+			"templates": {
+				"ios.zip": "592423759481773552274d71c73c0ae6875799c31f93f28eb80fa6d63455ea85"
+			}
 		}
 	},
 	"4.7": {
@@ -443,6 +473,11 @@
 				"android_debug.apk": "59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d",
 				"android_release.apk": "6d1bb2cfa126a1b1c87e064a35b3cbd181bef0ec784dec1efd1d64dffa8be6cb"
 			}
+		},
+		"ios": {
+			"templates": {
+				"ios.zip": "fd3280d10dc75356dded006f6f8813f40a5aebd32d128592b781256d8ffbdff4"
+			}
 		}
 	},
 	"4.8": {
@@ -485,6 +520,11 @@
 			"templates": {
 				"android_debug.apk": "1814b37b1cb96da6ea6215fefeba2fe48c352f6c1c1a082493dc2bd2031cb023",
 				"android_release.apk": "6318a9e7dc145a42da13f5223402efc3012dac2bafab33844ffcf4b876e34e48"
+			}
+		},
+		"ios": {
+			"templates": {
+				"ios.zip": "03c70ecf0ae27885ca93ce942e74dd4c0d5f7354370f7fa2152ba68c24174d1e"
 			}
 		}
 	}

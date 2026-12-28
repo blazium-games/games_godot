@@ -61,7 +61,8 @@ elif platform == "android":
 else:
     env.Append(CCFLAGS=["-Wall"])
     if platform == "ios":
-        env.Append(CCFLAGS=["-fvisibility=hidden"])
+        # Breakpad keeps its memory in the same way as on a Mac.
+        env.Append(CCFLAGS=["-fvisibility=hidden"], CPPDEFINES={"USE_PROTECTED_ALLOCATIONS": 0})
     env.Append(LINKFLAGS=["-framework", "CoreFoundation", "-framework", "CoreServices", "-framework", "Foundation"])
 
 def write_version(target, source, env):
