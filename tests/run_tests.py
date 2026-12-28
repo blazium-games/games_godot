@@ -215,6 +215,14 @@ def test_addon_consent(game):
     equal(Service.reports["addon"].get("play_session_id"), "b0123456789abcdef0123456789abcde", "play_session_id")
 
 
+def test_consent_without_dump(game):
+    # A yes to words that named no crash dump is no yes to one. A newer answer counts again.
+    game.run("build=short", "addon_consent=crashes,without_dump", "wait=2.5", f"crash={MAIN}", crash=True)
+    equal(len(game.saved()), 0, "the number of saved dumps")
+    game.run("build=short", "addon_consent=crashes,without_dump", "consent=yes", f"crash={MAIN}", crash=True)
+    equal(len(game.saved()), 1, "the number of saved dumps after a new yes")
+
+
 def test_with_the_addon(game):
     # The answer that the real addon saves, from the same ZIP.
     game.run("build=both", "real_addon=1", "wait=2.5", f"crash={MAIN}", crash=True)

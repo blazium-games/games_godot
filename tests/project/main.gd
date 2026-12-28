@@ -80,4 +80,6 @@ func _save_addon_consent(choices: String) -> void:
 	for category in ["crashes", "errors", "performance", "usage"]:
 		file.set_value("consent", category, category in choices.split(","))
 	file.set_value("window_text", "usage", 2)
+	if "without_dump" in choices.split(","):
+		file.set_value("window_text", "crashes_without_dump", true)
 	file.save("user://blazium_consent.cfg")

@@ -367,7 +367,8 @@ void BlaziumCrash::_read_consent() {
 	if (file->parse(consent_text) != OK || !bool(file->get_value("consent", "set", false))) {
 		return;
 	}
-	crashes_allowed = file->get_value("consent", "crashes", false);
+	// The addon writes this down when its window named no crash dump, because the game had no extension yet.
+	crashes_allowed = bool(file->get_value("consent", "crashes", false)) && !bool(file->get_value("window_text", "crashes_without_dump", false));
 	usage_allowed = bool(file->get_value("consent", "usage", false)) && int(file->get_value("window_text", "usage", 0)) >= PLAY_SESSION_TEXT;
 }
 
@@ -393,6 +394,9 @@ Error BlaziumCrash::set_consent(bool p_accepted) {
 		}
 	}
 	file->set_value("consent", "crashes", p_accepted);
+	if (file->has_section_key("window_text", "crashes_without_dump")) {
+		file->erase_section_key("window_text", "crashes_without_dump"); // This answer is newer.
+	}
 	const Error error = file->save(CONSENT_FILE);
 	_update();
 	return error;

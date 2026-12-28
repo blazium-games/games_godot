@@ -1,7 +1,7 @@
 {
 	"addon": {
-		"url": "https://github.com/blazium-games/games_plugin/releases/download/v1.13.0/blazium_games-1.13.0.zip",
-		"sha256": "9e1e6c3ae899c58dc179bf7e990760759e08bd9003af8374c44b881fb2436a39"
+		"url": "https://github.com/blazium-games/games_plugin/releases/download/v1.14.0/blazium_games-1.14.0.zip",
+		"sha256": "f729ba9af45fc9871d72c540e2a63fd95745bdbd7546438ca5f19fbf570c5ef0"
 	},
 	"sdk_windows": {
 		"url": "https://github.com/blazium-games/games_sdk/releases/download/sdk-v2.4.13/redistributable-win64.zip",
