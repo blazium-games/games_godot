@@ -8,7 +8,7 @@ Crash reports for games made with standard [Godot](https://godotengine.org) 4.3 
 | Frozen games | yes | yes | yes | no |
 | Launcher and dedicated servers | yes | yes | no | no |
 
-There is no version for Android, iOS and the web yet. Every change is tested with games that the official Godot 4.3 and 4.8 exported, on each system of the table (macOS on Apple silicon).
+On Linux it needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12). There is no version for Android, iOS and the web yet. Every change is tested with games that the official Godot 4.3 and 4.8 exported, on each system of the table (macOS on Apple silicon).
 
 ## Which package do I need?
 
