@@ -5,6 +5,8 @@
 | [Google Breakpad](https://chromium.googlesource.com/breakpad/breakpad), with the changes that Blazium Engine made | `thirdparty/breakpad`, inside the library | BSD 3-Clause, below |
 | The crash reporter of [Blazium Engine](https://github.com/blazium-games/blazium), which is powered by Godot | `src`, inside the library | MIT, as this project |
 | [godot-cpp](https://github.com/godotengine/godot-cpp) | inside the library | MIT, below |
+| `tools/trim_api.py`, from godot-cpp | only for the build | MIT, below |
+| The first Luau scripts and types, from [scripted_api_examples](https://github.com/blazium-games/scripted_api_examples) and [scripted_lobby_examples](https://github.com/blazium-games/scripted_lobby_examples) | `addons/blazium_games_native/luau` | MIT, as this project |
 | Blazium Games SDK library (`blazium_api64.dll`, `libblazium_api.so`) | only in the release ZIP | [SDK agreement](https://github.com/blazium-games/games_sdk/blob/main/SDK_AGREEMENT.txt), `SDK_AGREEMENT.txt` in the ZIP |
 
 ## Google Breakpad

@@ -4,6 +4,10 @@
 
 The first version.
 
-- `BlaziumCrash` saves a minidump when a game made with Godot 4.3 or newer crashes, on Windows x86_64, Linux x86_64 and arm64, and macOS. It sends the report to Blazium Games at the next start, after the player agreed.
+- `BlaziumCrash` saves a minidump when a game made with Godot 4.1 to 4.8 crashes, on Windows x86_64, Linux x86_64 and arm64, and macOS. It sends the report to Blazium Games at the next start, after the player agreed.
 - Reports about a frozen game on Windows and Linux. They are sent only when the player asks for it.
 - `BlaziumLauncher` connects a game with the Blazium launcher, and a dedicated server with Blazium Games, on Windows and Linux x86_64.
+- `BlaziumLauncher` has every call of the SDK library.
+- `BlaziumGameServer` checks on your own server who a player is, on every system.
+- Tools for Luau in the editor: make, test and publish Scripted API and lobby scripts, with colors in the script editor.
+- One library for Godot 4.1 to 4.8. The ZIP with the addon has changes that make the addon run in Godot 4.1 and 4.2.

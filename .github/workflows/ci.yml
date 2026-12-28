@@ -84,6 +84,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       tests: ${{ steps.list.outputs.tests }}
+      linux: ${{ steps.list.outputs.linux }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -95,6 +96,7 @@ jobs:
           runners = {"windows": "windows-latest", "linux.x86_64": "ubuntu-latest", "linux.arm64": "ubuntu-24.04-arm", "macos": "macos-latest"}
           pins = json.load(open("tools/godot.json"))
           print("tests=" + json.dumps([{"godot": version, "os": runners[system]} for version, systems in pins.items() for system in systems]))
+          print("linux=" + json.dumps([version for version, systems in pins.items() if "linux.x86_64" in systems]))
           END
 
   test:
@@ -123,13 +125,35 @@ jobs:
         if: always()
         run: python tests/run_tests.py --godot ${{ matrix.godot }} --debug
 
+  # The addon is the script part of the SDK. Its own tests run in every release of Godot too.
+  addon:
+    name: Addon in Godot ${{ matrix.godot }}
+    needs: versions
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ${{ fromJSON(needs.versions.outputs.linux) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: blazium-games/games_plugin
+          ref: v1.12.5
+          path: build/addon
+          persist-credentials: false
+      - run: python3 tests/run_addon_tests.py --godot ${{ matrix.godot }} --addon build/addon
+
   # One name for the branch rule, because the list of versions changes.
   passed:
     if: always()
-    needs: [build, package, test]
+    needs: [build, package, test, addon]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: '[ "$RESULTS" = "success success success" ]'
+        run: '[ "$RESULTS" = "success success success success" ]'

@@ -1,20 +1,31 @@
-# Blazium Games for Godot, native extension
+# Blazium Games for Godot
 
-Crash reports for games made with standard [Godot](https://godotengine.org) 4.3 and newer. When your game crashes, this GDExtension saves a minidump and sends it to your game's page on [Blazium Games](https://blazium.games) at the next start. You need no server of your own and no custom build of Godot.
+The [Blazium Games](https://blazium.games) SDK for games made with standard [Godot](https://godotengine.org) 4.1 to 4.8. This GDExtension reports crashes with a minidump, connects your game with the Blazium launcher and your dedicated server with Blazium Games, and brings tools for Luau server scripts into the editor. Together with the Blazium Games addon, which lies in the same ZIP, it also has sign-in, lobbies, the Scripted API, analytics, remote config, bug reports and more. You need no server of your own for crash reports and no custom build of Godot.
+
+[All features, compared with the plugins for Unity, Unreal and Defold](docs/FEATURES.md)
 
 | | Windows x86_64 | Linux x86_64 | Linux arm64 | macOS |
 | --- | --- | --- | --- | --- |
 | Crashes, on every thread | yes | yes | yes | yes |
 | Frozen games | yes | yes | yes | no |
-| Launcher and dedicated servers | yes | yes | no | no |
+| `BlaziumLauncher` | yes | yes | no | no |
+| The addon, `BlaziumGameServer` and the Luau tools | yes | yes | yes | yes |
 
-On Linux it needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12). There is no version for Android, iOS and the web yet. Every change is tested with games that the official Godot 4.3 and 4.8 exported, on each system of the table (macOS on Apple silicon).
+On Linux it needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12). The library has no version for Android, iOS and the web yet. The addon works there.
+
+## Which versions of Godot?
+
+One library serves all of them. Every change is tested with games that the official Godot exported, with its release and its debug template: the newest release of each version from 4.1 to 4.8 on every system of the table (macOS on Apple silicon), and every other release from 4.1 on with Linux x86_64. That is each of the 22 releases. Godot 4.1 has no official build for Linux arm64.
+
+- **Godot 4.0 does not work.** Godot changed the interface for extensions in 4.1, and 4.0 cannot load an extension that is made for the new one.
+- **Godot 3 does not work.** It has another system (GDNative) and another script language version.
+- **In Godot 4.1 and 4.2** the addon does not keep a player signed in after the game ends, because these versions cannot reach the password store of the system. The player signs in again. The help pages of `BlaziumCrash` and `BlaziumLauncher` are missing in the editor too.
 
 ## Which package do I need?
 
 Each [release](https://github.com/blazium-games/games_godot/releases) has two:
 
-- **`blazium_games_godot-<version>.zip`**: this extension together with the [Blazium Games addon](https://github.com/blazium-games/games_plugin). The addon has sign-in, lobbies, analytics, script errors, bug reports, remote config and a ready consent window. Take this one for a new project.
+- **`blazium_games_godot-<version>.zip`**: this extension together with the [Blazium Games addon](https://github.com/blazium-games/games_plugin). The addon has sign-in, lobbies, analytics, script errors, bug reports, remote config and a ready consent window. Take this one for a new project. In the ZIP the addon has small changes for Godot 4.1 and 4.2.
 - **`blazium_games_native-<version>.zip`**: only this extension. Take it when you have the addon already, or need only crash reports.
 
 The extension does not replace the addon. It lies in its own folder, `addons/blazium_games_native`, and changes nothing in a project that uses the addon.
@@ -103,6 +114,14 @@ func _on_freeze_report_ready(id: String) -> void:
 
 Lines of `print()` that Godot had not written to the log file yet are missing after a crash. Turn on **Application > Run > Flush stdout on Print** when you need the last lines.
 
+## Luau: Scripted API and scripted lobbies
+
+Turn on **Blazium Luau Tools** in **Project > Project Settings > Plugins**. **Project > Tools > Blazium Luau** then makes the first scripts, tests them, shows their logs and publishes them. The script editor colors `.luau` files, and the types for your code editor lie in `res://blazium/types`.
+
+The menu runs [chauffeur](https://docs.blazium.games/docs/cli), the command line tool of Blazium Games. Set its path in **Editor Settings > Blazium > Luau** if it is not in your `PATH`. Its key comes from your system (`BLAZIUM_ACCESS_TOKEN` and `BLAZIUM_SECRET_KEY`), and the plugin does not read or save it. Publishing always asks first. A test of the Scripted API needs the program that chauffeur calls the games_sapi binary; without it, chauffeur says so.
+
+The game calls your functions with the `BlaziumSapi` node of the addon.
+
 ## Launcher and dedicated servers
 
 `BlaziumLauncher` uses the library of the [Blazium Games SDK](https://github.com/blazium-games/games_sdk), which lies in the ZIP. Every call works without the launcher too and then returns `ok = false`.
@@ -114,14 +133,27 @@ if answer.ok and BlaziumLauncher.is_logged_on():
     BlaziumLauncher.unlock_achievement("first_start")
 ```
 
-A dedicated server calls `init_server(port, version)` and checks a player with `server_verify_player(server_key, token)`, where the token comes from `BlaziumLauncher.request_token("server")` in the player's game. Keep the server key on the server and out of the project. For crash reports of the server, the operator decides: call `BlaziumCrash.set_consent(true)` in the server's own script.
+Its calls cover sign-in, achievements, stats, items, lobbies, ICE servers, bug reports, analytics, consent and remote config. The addon has them too and needs no launcher, so use the addon first, and use one of the two for each feature: events that you send through both count twice.
+
+A dedicated server checks who a player is with `BlaziumGameServer`. It works on every system:
+
+```gdscript
+var server := BlaziumGameServer.new()
+add_child(server)
+var player := await server.verify_player(server_key, token_from_the_player)
+if player.ok:
+    print("This is ", player.user_uid)
+```
+
+The token comes from `request_scoped_token("server")` of the addon, or `BlaziumLauncher.request_token("server")`, in the player's game, and works once. Keep the server key on the server and out of the project. With `BlaziumLauncher.init_server(port, version)` the server can also give achievements and stats. For crash reports of the server, the operator decides: call `BlaziumCrash.set_consent(true)` in the server's own script.
 
 ## Known limits
 
 - The Windows library is not signed.
 - On macOS a frozen game makes no report, because an open menu also stops the frames of a healthy game. The library has only an ad-hoc signature. Sign it together with your game.
-- Godot 4.3 prints one message about a missing PDB file when it opens the editor on Windows. It is harmless.
-- When Godot 4.3 opens the project for the first time, it can say that `BlaziumCrash` is unknown. Restart the editor once.
+- Godot 4.1 and 4.2 print a message about `editor_help_load_xml_from_utf8_chars` at the start. It is harmless.
+- Godot 4.3 and older print one message about a missing PDB file when it opens the editor on Windows. It is harmless.
+- When Godot 4.1 to 4.3 opens the project for the first time, it can say that `BlaziumCrash` is unknown. Restart the editor once.
 - A game with its own `MainLoop` instead of `SceneTree` saves crashes, but it must call `send_pending()` itself, and `report_sent` does not arrive.
 
 ## Build it yourself
