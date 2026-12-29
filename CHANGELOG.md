@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- The ZIP with the addon has version 1.17.0 of the addon. When the lobby server refuses a chat message, `BlaziumLobby` has the new signal `chat_rejected(code, message)`. `lobby_failed` still follows with the same text, so an old game works as before. The player stays in the lobby.
+- The extension itself did not change.
+
 ## 0.3.0
 
 - The ZIP with the addon has version 1.16.0 of the addon. Lobbies work in a browser, and a browser game no longer needs the autoload `BlaziumBridge`.
