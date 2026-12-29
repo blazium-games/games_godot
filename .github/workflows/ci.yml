@@ -203,7 +203,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: blazium-games/games_plugin
-          ref: v1.16.0
+          ref: v1.17.0
           path: build/addon
           persist-credentials: false
       - run: python3 tests/run_addon_tests.py --godot ${{ matrix.godot }} --addon build/addon
